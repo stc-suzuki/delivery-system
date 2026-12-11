@@ -64,7 +64,7 @@ export default function CapacityOverviewPage() {
       ) : (
         <div className="overflow-x-auto rounded-lg border border-panel-line bg-panel shadow-sm">
           <table className="w-full min-w-[880px] text-sm">
-            <thead className="bg-gray-50 text-left text-xs font-semibold text-gray-500">
+            <thead className="whitespace-nowrap bg-gray-50 text-left text-xs font-semibold text-gray-500">
               <tr>
                 <th className="px-3 py-2">日付</th>
                 <th className="px-3 py-2">状況</th>
@@ -93,18 +93,18 @@ export default function CapacityOverviewPage() {
                       </div>
                     </td>
                     <td className="px-3 py-2">
-                      <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${status.badgeClass}`}>
+                      <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${status.badgeClass}`}>
                         {status.label}
                       </span>
                     </td>
-                    <td className="px-3 py-2 text-gray-700">
+                    <td className="whitespace-nowrap px-3 py-2 text-gray-700">
                       {day.truckCount === 0 ? (
                         <span className="text-[#4B5563]">—</span>
                       ) : day.effectiveM3 === 0 ? (
                         <span className="text-[#4B5563]">登録済み{day.volumeM3.toFixed(2)}m3（容量未設定）</span>
                       ) : (
                         <>
-                          {day.volumeM3.toFixed(2)}m3 / {day.effectiveM3.toFixed(2)}m3
+                          {day.volumeM3.toFixed(2)} / {day.effectiveM3.toFixed(2)}m3
                           {day.uncappedTruckCount > 0 && (
                             <span className="ml-1 text-xs text-[#4B5563]">（{day.uncappedTruckCount}台は容量未設定で除外）</span>
                           )}
@@ -114,7 +114,7 @@ export default function CapacityOverviewPage() {
                     <td className="px-3 py-2">
                       {usageRatio !== null ? (
                         <div className="flex items-center gap-2">
-                          <div className="h-2 w-24 overflow-hidden rounded-full bg-gray-200">
+                          <div className="h-2 w-16 overflow-hidden rounded-full bg-gray-200">
                             <div
                               className={`h-full rounded-full ${barTone}`}
                               style={{ width: `${Math.min(usageRatio, 1) * 100}%` }}
@@ -130,7 +130,7 @@ export default function CapacityOverviewPage() {
                       {day.truckCount === 0 ? (
                         <span className="text-[#4B5563]">—</span>
                       ) : day.overTime ? (
-                        <span className="rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">⚠ 時間超過</span>
+                        <span className="whitespace-nowrap rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">⚠ 時間超過</span>
                       ) : (
                         <span className="text-xs text-[#4B5563]">OK</span>
                       )}
@@ -146,7 +146,7 @@ export default function CapacityOverviewPage() {
                           >
                             ⚠ {day.arrivalConflicts!.length}件
                           </span>
-                          <p className="min-w-[10rem] text-xs text-red-700">
+                          <p className="min-w-[9rem] max-w-[20rem] text-xs text-red-700">
                             {day.arrivalConflicts!
                               .map(arrivalConflictText)
                               .join('、')}
@@ -158,11 +158,11 @@ export default function CapacityOverviewPage() {
                     </td>
                     <td className="px-3 py-2">
                       {day.unassignedCount > 0 ? (
-                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
+                        <span className="whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
                           {day.unassignedCount}件
                         </span>
                       ) : (
-                        <span className="text-[#4B5563]">0件</span>
+                        <span className="whitespace-nowrap text-[#4B5563]">0件</span>
                       )}
                     </td>
                     <td className="whitespace-nowrap px-3 py-2 text-right">
