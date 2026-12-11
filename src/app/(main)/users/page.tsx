@@ -6,6 +6,7 @@ import { format } from 'date-fns';
 import { UserCog } from 'lucide-react';
 import PageHeader from '@/components/ui/PageHeader';
 import { useDialog } from '@/components/ui/DialogProvider';
+import { weekdayOfInstant } from '@/lib/weekday';
 
 type Role = 'SYSTEM_ADMIN' | 'DELIVERY_ADMIN' | 'STAFF';
 
@@ -182,7 +183,7 @@ export default function UsersPage() {
                 <td className="px-4 py-2">{u.name}</td>
                 <td className="px-4 py-2">{u.email}</td>
                 <td className="px-4 py-2">{ROLE_LABELS[u.role]}</td>
-                <td className="px-4 py-2">{format(new Date(u.createdAt), 'yyyy/MM/dd')}</td>
+                <td className="px-4 py-2">{format(new Date(u.createdAt), 'yyyy/MM/dd')}（{weekdayOfInstant(u.createdAt)}）</td>
                 <td className="flex gap-3 px-4 py-2">
                   <button onClick={() => startEdit(u)} className="text-xs text-blue-600 hover:underline">
                     編集

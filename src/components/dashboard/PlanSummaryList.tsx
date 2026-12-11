@@ -11,6 +11,7 @@ import {
   ROUTE_OPERATION_STATUS_LABELS as ROUTE_STATUS_LABELS,
   ROUTE_OPERATION_STATUS_STYLES as ROUTE_STATUS_STYLES,
 } from '@/lib/routeOperationStatus';
+import { weekdayOf } from '@/lib/weekday';
 
 type Destination = {
   id: string;
@@ -139,7 +140,7 @@ export default function PlanSummaryList({ routes }: { routes: RouteSummary[] }) 
               >
                 <div className="mb-2 flex items-center justify-between">
                   <span className="flex items-center gap-2">
-                    <span className="text-sm font-semibold">{format(new Date(route.routeDate), 'MM/dd')}</span>
+                    <span className="text-sm font-semibold">{format(new Date(route.routeDate), 'MM/dd')}（{weekdayOf(route.routeDate)}）</span>
                     {route.hasFuelLog && <FuelIcon className="h-4 w-4 text-teal-600" />}
                   </span>
                 </div>

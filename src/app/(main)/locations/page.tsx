@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { Building2 } from 'lucide-react';
 import PageHeader from '@/components/ui/PageHeader';
 import { useDialog } from '@/components/ui/DialogProvider';
+import { weekdayOfInstant } from '@/lib/weekday';
 
 const DeliveryMap = dynamic(() => import('@/components/map/DeliveryMap'), { ssr: false });
 
@@ -364,7 +365,7 @@ export default function LocationsPage() {
                   )}
                 </td>
                 <td className="px-4 py-2">{loc.phone ?? '-'}</td>
-                <td className="px-4 py-2">{new Date(loc.createdAt).toLocaleDateString('ja-JP')}</td>
+                <td className="px-4 py-2">{new Date(loc.createdAt).toLocaleDateString('ja-JP')}（{weekdayOfInstant(loc.createdAt)}）</td>
                 <td className="flex gap-3 px-4 py-2">
                   <button onClick={() => startEdit(loc)} className="text-xs text-blue-600 hover:underline">
                     編集

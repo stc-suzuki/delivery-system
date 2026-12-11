@@ -24,6 +24,7 @@ import { arrivalConflictText } from '@/lib/timeBands';
 import NewOrderPanel from '@/components/pool/NewOrderPanel';
 import RegisteredOrdersPanel, { RegisteredStop } from '@/components/pool/RegisteredOrdersPanel';
 import LocationOrdersPanel from '@/components/pool/LocationOrdersPanel';
+import { weekdayOf } from '@/lib/weekday';
 
 // 荷物受付。「新規の受付」（電話で1件ずつ、空き日時を見て受け付ける。2026-11-16導入）と
 // 「登録内容の確認・修正」（日付を選んで、その日の受付を1件1行で見る・直す。2026-11-17作り直し）のタブ。
@@ -345,6 +346,7 @@ function PoolPageContent() {
                 対象日:{' '}
                 <span className="text-[22px] font-semibold text-gray-800">
                   {date.slice(5, 7)}/{date.slice(8, 10)}
+                  <span className="ml-0.5 text-sm font-normal text-gray-600">（{weekdayOf(date)}）</span>
                 </span>
               </p>
               <RelativeDayBadge date={date} />

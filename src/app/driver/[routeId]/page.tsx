@@ -12,6 +12,7 @@ import {
 } from '@/lib/routeOperationStatus';
 import { tripsWithStops } from '@/lib/tripPlanning';
 import { windowLabel } from '@/lib/timeBands';
+import { weekdayOf } from '@/lib/weekday';
 
 type Stop = {
   id: string;
@@ -516,7 +517,7 @@ export default function DriverRoutePage() {
             })()}
           </div>
           <p className="text-sm text-gray-500">
-            {format(new Date(route.routeDate), 'yyyy/MM/dd')} ・ {route.driver.name}
+            {format(new Date(route.routeDate), 'yyyy/MM/dd')}（{weekdayOf(route.routeDate)}） ・ {route.driver.name}
           </p>
           <p className="mt-1 text-sm text-gray-600">
             進捗 {completedCount} / {route.stops.length}

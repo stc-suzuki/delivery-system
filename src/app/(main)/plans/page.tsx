@@ -23,6 +23,7 @@ import { RouteStatus } from '@prisma/client';
 import { computeRouteOperationStatus, RouteOperationStatus } from '@/lib/routeOperationStatus';
 import { attentionScore } from '@/lib/attentionScore';
 import { travelModelFromSettings, type TravelModel } from '@/lib/routeOptimizer';
+import { weekdayOf } from '@/lib/weekday';
 
 // ルート同士の見分けは行の分離・トラック番号表示で十分なため、識別色はローテーションさせず単一色に統一する
 // （赤は到着希望時刻ありの停車地マーカーの警告色として予約しているため使わない）
@@ -429,7 +430,7 @@ function PlansPageContent() {
 
       <div>
         <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-700">
-          配送計画 <span className="text-[22px]">{date.slice(5, 7)}/{date.slice(8, 10)}</span>
+          配送計画 <span className="text-[22px]">{date.slice(5, 7)}/{date.slice(8, 10)}</span><span className="ml-0.5 text-sm font-normal text-gray-600">（{weekdayOf(date)}）</span>
           <RelativeDayBadge date={date} />
           {date !== today && (
             <button

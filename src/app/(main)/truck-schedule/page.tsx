@@ -21,6 +21,7 @@ import {
 import { DRIVER_TYPE_LABELS, isDefaultDayOff } from '@/lib/driverSchedule';
 import type { DriverType, RouteStatus } from '@prisma/client';
 import RelativeDayBadge from '@/components/plans/RelativeDayBadge';
+import { weekdayOf } from '@/lib/weekday';
 
 const WEEKDAY_LABELS = ['日', '月', '火', '水', '木', '金', '土'];
 
@@ -370,6 +371,7 @@ function TruckSchedulePageContent() {
           対象日:{' '}
           <span className="text-[22px] font-semibold text-gray-800">
             {date.slice(5, 7)}/{date.slice(8, 10)}
+            <span className="ml-0.5 text-sm font-normal text-gray-600">（{weekdayOf(date)}）</span>
           </span>
         </p>
         <RelativeDayBadge date={date} />

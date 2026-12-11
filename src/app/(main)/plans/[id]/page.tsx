@@ -20,6 +20,7 @@ import { DRIVER_TYPE_LABELS } from '@/lib/driverSchedule';
 import { useDialog } from '@/components/ui/DialogProvider';
 import { windowLabel } from '@/lib/timeBands';
 import type { DriverType, RouteStatus } from '@prisma/client';
+import { weekdayOf } from '@/lib/weekday';
 
 // 「配送先の割当」の一覧表示用。同一商品（商品名・寸法が一致するもの）をまとめ、
 // 個数を数字で付けて表示する（1個ずつ並べると同じ行が何行も並んでしまうため）
@@ -934,6 +935,7 @@ export default function PlanDetailPage() {
                 {planDate && (
                   <p className="text-[22px] font-semibold text-gray-800">
                     {planDate.slice(5, 7)}/{planDate.slice(8, 10)}
+                    <span className="ml-0.5 text-sm font-normal text-gray-600">（{weekdayOf(planDate)}）</span>
                   </p>
                 )}
                 <RelativeDayBadge date={planDate} />

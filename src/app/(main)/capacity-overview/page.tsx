@@ -7,14 +7,7 @@ import PageHeader from '@/components/ui/PageHeader';
 import RelativeDayBadge from '@/components/plans/RelativeDayBadge';
 import { dayStatusKind, type DayCapacity } from '@/lib/capacityOverviewStatus';
 import { arrivalConflictText } from '@/lib/timeBands';
-
-const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
-
-// 'YYYY-MM-DD' の曜日（日付として読むので時差の影響を受けない）
-function weekdayOf(date: string): string {
-  const [y, m, d] = date.split('-').map(Number);
-  return WEEKDAYS[new Date(y, m - 1, d).getDay()];
-}
+import { weekdayOf } from '@/lib/weekday';
 
 function statusOf(day: DayCapacity): { label: string; badgeClass: string; rowClass: string } {
   switch (dayStatusKind(day)) {

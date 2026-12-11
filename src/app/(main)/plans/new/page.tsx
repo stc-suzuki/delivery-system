@@ -19,6 +19,7 @@ import PageHeader from '@/components/ui/PageHeader';
 import RelativeDayBadge from '@/components/plans/RelativeDayBadge';
 import { isDefaultDayOff } from '@/lib/driverSchedule';
 import type { RouteStatus } from '@prisma/client';
+import { weekdayOf } from '@/lib/weekday';
 
 const WEEKDAY_LABELS = ['日', '月', '火', '水', '木', '金', '土'];
 const DEFAULT_HORIZON_DAYS = 10;
@@ -168,6 +169,7 @@ function NewPlanPageContent() {
               対象日:{' '}
               <span className="text-[22px] font-semibold text-gray-800">
                 {date.slice(5, 7)}/{date.slice(8, 10)}
+                <span className="ml-0.5 text-sm font-normal text-gray-600">（{weekdayOf(date)}）</span>
               </span>
             </p>
             <RelativeDayBadge date={date} />

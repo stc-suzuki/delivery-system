@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Check, Plus, Trash2, AlertTriangle, Info, X } from 'lucide-react';
 import { TIME_BANDS } from '@/lib/timeBands';
+import { weekdayOf } from '@/lib/weekday';
 
 type Location = { id: string; name: string; address: string; phone: string | null; createdAt: string };
 type Product = { id: string; name: string; width: number; depth: number; height: number };
@@ -53,7 +54,7 @@ export function todayKey(): string {
 function shortDate(date: string | null): string {
   if (!date) return '—';
   const [, m, d] = date.split('-').map(Number);
-  return `${m}/${d}`;
+  return `${m}/${d}（${weekdayOf(date)}）`;
 }
 
 export function arrivalText(key: string, time: string): string {
@@ -341,7 +342,7 @@ export default function NewOrderPanel({
               　一覧に無い配送先は、システム管理者に登録を依頼してください
             </p>
             <div className="max-h-[60vh] min-h-0 flex-1 overflow-y-auto rounded border border-gray-300 lg:max-h-none">
-              <div className="sticky top-0 grid grid-cols-[minmax(0,1fr)_7.5rem_3.5rem] gap-2 border-b border-gray-200 bg-gray-50 px-2 py-1 text-xs text-gray-500">
+              <div className="sticky top-0 grid grid-cols-[minmax(0,1fr)_7.5rem_5rem] gap-2 border-b border-gray-200 bg-gray-50 px-2 py-1 text-xs text-gray-500">
                 <span>配送先</span>
                 <span>電話番号</span>
                 <span>最後の配送</span>
@@ -355,14 +356,14 @@ export default function NewOrderPanel({
                     // 次の受付を始めたら、前の受付の結果は消す（③の表を出す場所を空ける）
                     setMessage(null);
                   }}
-                  className={`grid w-full grid-cols-[minmax(0,1fr)_7.5rem_3.5rem] gap-2 border-b border-gray-100 px-2 py-1 text-left text-xs ${
+                  className={`grid w-full grid-cols-[minmax(0,1fr)_7.5rem_5rem] gap-2 border-b border-gray-100 px-2 py-1 text-left text-xs ${
                     location?.id === l.id ? 'bg-blue-100 font-semibold' : 'hover:bg-blue-50'
                   }`}
                 >
                   {/* 住所は出さず、配送先名を省略せずに表示する（2026-11-17ユーザー指定。住所でも検索はできる） */}
                   <span className="break-words text-gray-800">{l.name}</span>
                   <span className="truncate text-gray-600">{l.phone ?? ''}</span>
-                  <span className="text-gray-500">{shortDate(recentByLocation.get(l.id)?.lastStopDate ?? null)}</span>
+                  <span className="whitespace-nowrap text-gray-500">{shortDate(recentByLocation.get(l.id)?.lastStopDate ?? null)}</span>
                 </button>
               ))}
             </div>

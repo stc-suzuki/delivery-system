@@ -8,6 +8,7 @@ import RefreshButton from '@/components/ui/RefreshButton';
 import DriverStatusTable from '@/components/dashboard/DriverStatusTable';
 import PlanSummaryList from '@/components/dashboard/PlanSummaryList';
 import type { RouteOperationStatus } from '@/lib/routeOperationStatus';
+import { weekdayOf } from '@/lib/weekday';
 
 type Destination = {
   id: string;
@@ -129,6 +130,7 @@ export default function DashboardPage() {
             {date && (
               <p className="text-[22px] font-semibold text-gray-800">
                 {date.slice(5, 7)}/{date.slice(8, 10)}
+                <span className="ml-0.5 text-sm font-normal text-gray-600">（{weekdayOf(date)}）</span>
               </p>
             )}
             {date !== todayStr() && (
