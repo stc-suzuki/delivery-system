@@ -4,7 +4,7 @@
 // 月曜始まりの1週間を、縦に日付・横に時間帯の表にし、枠の中に配送先名を並べる（指定なしの配送先も名前を出す）。
 // 確認・修正の入口で、日付を押すとその日の受付の画面を開き、そこで修正・取り消しをする
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Lock } from 'lucide-react';
 import { WEEK_BUTTON, dayLabel, hhmm, shortDate, todayKey } from '@/components/pool/NewOrderPanel';
 import { TIME_BANDS, arrivalColumnOf } from '@/lib/timeBands';
 import { weekDatesOf } from '@/lib/weekday';
@@ -101,7 +101,9 @@ export default function WeekOrdersPanel({
         )}
         {stops && <span className="text-sm text-gray-600">受付 {stops.length}件</span>}
         <span className="text-gray-500 sm:ml-auto">
-          <span className="font-semibold text-red-600">10:00</span> のような赤字は時刻指定です
+          <span className="font-semibold text-red-600">10:00</span> のような赤字は時刻指定、
+          <Lock className="mx-0.5 inline h-3 w-3 align-[-1px] text-gray-400" aria-hidden />
+          はトラックに割当済み（修正できません）
         </span>
       </div>
 
@@ -157,6 +159,12 @@ export default function WeekOrdersPanel({
                           <div key={s.id} className="break-words leading-5">
                             {fixedTime(s) && <span className="mr-1 font-semibold text-red-600">{fixedTime(s)}</span>}
                             {s.location.name}
+                            {/* その日の受付の画面と同じ鍵の印。過ぎた日はどれも直せないので付けない */}
+                            {s.routeId && date >= today && (
+                              <span title="トラックに割当済みのため修正できません">
+                                <Lock className="ml-1 inline h-3 w-3 align-[-1px] text-gray-400" aria-label="割当済み" />
+                              </span>
+                            )}
                           </div>
                         ))}
                         {list.length > CELL_LIMIT && (
