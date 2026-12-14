@@ -154,7 +154,7 @@ export default function RegisteredOrdersPanel({
               </span>
               <span className="text-right">
                 {s.route ? (
-                  <Lock className="ml-auto h-4 w-4 text-gray-400" aria-label="トラックに割当済みのため修正できません" />
+                  <Lock className="ml-auto h-4 w-4 text-blue-600" aria-label="トラックに割当済みのため修正できません" />
                 ) : (
                   <button
                     type="button"
