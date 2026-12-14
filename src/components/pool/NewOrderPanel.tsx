@@ -4,10 +4,10 @@
 // ①配送先を一覧から選ぶ → ②荷物を入れる → ③日付×到着の指定（指定なし／時間帯（目安）／時刻指定）の
 // ○△×から枠を選ぶ → 受け付ける。対象日を先に選ぶ今までの入力（登録内容の確認・修正）とは別のタブ。
 // ×は選べない（2026-11-16決定）。保存の直前にサーバーがもう一度判定し、×になっていれば保存しない
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Check, Plus, Trash2, AlertTriangle, Info, X } from 'lucide-react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Check, ChevronLeft, ChevronRight, Plus, Trash2, AlertTriangle, Info, X } from 'lucide-react';
 import { TIME_BANDS } from '@/lib/timeBands';
-import { weekdayOf } from '@/lib/weekday';
+import { weekdayOf, weekDatesOf } from '@/lib/weekday';
 
 type Location = { id: string; name: string; address: string; phone: string | null; createdAt: string };
 type Product = { id: string; name: string; width: number; depth: number; height: number };
@@ -31,6 +31,8 @@ const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
 // 選び済みの見せ方（①の配送先名・②の商品と数量）。一覧の選択行（bg-blue-100）と同じ薄い青
 export const SELECTED_CHIP = 'rounded-md border border-blue-300 bg-blue-100 px-2.5 py-0.5 text-sm font-bold text-blue-900';
 export const SELECTED_FIELD = 'border-blue-300 bg-blue-100 font-bold text-blue-900';
+const WEEK_BUTTON =
+  'inline-flex items-center gap-0.5 rounded border border-gray-300 bg-white px-2 py-0.5 text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-300';
 const SORT_STORAGE_KEY = 'pool-new-order-sort';
 export const COLUMN_LABELS: Record<string, string> = {
   NONE: '指定なし',
@@ -96,6 +98,8 @@ export default function NewOrderPanel({
   const [daysError, setDaysError] = useState('');
   const [selected, setSelected] = useState<{ date: string; key: string } | null>(null);
   const [peek, setPeek] = useState<{ date: string; key: string } | null>(null);
+  // ③の表は月曜始まりの1週間ずつ出す（2026-12-14ユーザー指定）。0＝受け付けられる最初の日を含む週
+  const [weekOffset, setWeekOffset] = useState(0);
   const [busy, setBusy] = useState(false);
   // 受付の結果。受け付けたときは「受け付けました」／配送先と日時・到着の指定／商品（1行ずつ）を③の下に大きめに出す
   // （2026-11-17ユーザー指定）。受け付けられなかったときは理由の文
@@ -219,6 +223,7 @@ export default function NewOrderPanel({
     setSearch('');
     setRows([{ key: `r${Date.now()}`, productId: '', quantity: '1' }]);
     setMode('none');
+    setWeekOffset(0);
     setSelected(null);
     setPeek(null);
     setDays(null);
@@ -284,6 +289,17 @@ export default function NewOrderPanel({
   const columns = mode === 'band' ? TIME_BANDS.map(b => b.key) : mode === 'time' ? ['TIME'] : ['NONE'];
   // 列が1つ（指定なし・時刻指定）のときは、右に受け付けられない理由を並べる
   const single = columns.length === 1;
+
+  const firstDate = days?.[0]?.date ?? today;
+  const lastDate = days?.[days.length - 1]?.date ?? today;
+  const weekDates = weekDatesOf(firstDate, weekOffset);
+  const hasNextWeek = weekDates[6] < lastDate;
+  // 週を切り替えたら選んだ枠は外す（見えていない日のまま受け付けないように）
+  const moveWeek = (delta: number) => {
+    setWeekOffset(w => w + delta);
+    setSelected(null);
+    setPeek(null);
+  };
 
   // 画面全体をスクロールなしで収めるため、広い画面（1024px〜）では左に配送先の一覧、右に荷物・日付の表・確認を並べる。
   // 一覧は選んだ後も畳まず（選んだ行を青く表示）、右側だけで残りの入力を進める
@@ -459,6 +475,23 @@ export default function NewOrderPanel({
           <p className="text-sm text-gray-500">{loadingDays ? '計算中...' : '配送先と荷物を入れると、空き状況が出ます'}</p>
         ) : (
           <div className={loadingDays ? 'opacity-60' : ''}>
+            <div className="mb-1 flex items-center justify-between gap-2 text-xs">
+              <button type="button" onClick={() => moveWeek(-1)} disabled={weekOffset === 0} className={WEEK_BUTTON}>
+                <ChevronLeft className="h-3.5 w-3.5" />前週
+              </button>
+              <span className="text-sm font-semibold text-heading">
+                {shortDate(weekDates[0])}〜{shortDate(weekDates[6])}
+              </span>
+              <button
+                type="button"
+                onClick={() => moveWeek(1)}
+                disabled={!hasNextWeek}
+                title={hasNextWeek ? undefined : `受け付けられるのは${shortDate(lastDate)}までです`}
+                className={WEEK_BUTTON}
+              >
+                次週<ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
             <div
               className="grid items-center gap-x-1 gap-y-0.5 text-xs"
               style={{ gridTemplateColumns: single ? '7.5rem 4rem minmax(0, 1fr)' : `7.5rem repeat(${columns.length}, minmax(0, 1fr))` }}
@@ -470,25 +503,42 @@ export default function NewOrderPanel({
                 </span>
               ))}
               {single && <span className="text-gray-500">受け付けられない理由</span>}
-              {days.map(day => (
-                <DayRow
-                  key={day.date}
-                  day={day}
-                  label={dayLabel(day.date, today)}
-                  columns={columns}
-                  selected={selected}
-                  peek={peek}
-                  onPick={(key, cell) => {
-                    if (cell.status === 'ok' || cell.status === 'tight') {
-                      setSelected({ date: day.date, key });
-                      setPeek(null);
-                    } else if (cell.status === 'ng') {
-                      setPeek({ date: day.date, key });
-                      setSelected(null);
-                    }
-                  }}
-                />
-              ))}
+              {weekDates.map(date => {
+                const day = days.find(d => d.date === date);
+                if (!day) {
+                  // 受け付けられない日も行は出し、いつも月〜日の7行にそろえる
+                  return (
+                    <Fragment key={date}>
+                      <span className="text-gray-400">{dayLabel(date, today)}</span>
+                      <span
+                        className="rounded border border-gray-200 bg-gray-50 text-center leading-[18px] text-gray-400"
+                        style={{ gridColumn: `span ${single ? 2 : columns.length}` }}
+                      >
+                        {date < today ? '過ぎた日' : date > lastDate ? '受付期間外' : '配送しない日'}
+                      </span>
+                    </Fragment>
+                  );
+                }
+                return (
+                  <DayRow
+                    key={date}
+                    day={day}
+                    label={dayLabel(date, today)}
+                    columns={columns}
+                    selected={selected}
+                    peek={peek}
+                    onPick={(key, cell) => {
+                      if (cell.status === 'ok' || cell.status === 'tight') {
+                        setSelected({ date, key });
+                        setPeek(null);
+                      } else if (cell.status === 'ng') {
+                        setPeek({ date, key });
+                        setSelected(null);
+                      }
+                    }}
+                  />
+                );
+              })}
             </div>
             <p
               className="mt-1 text-xs text-gray-500"
