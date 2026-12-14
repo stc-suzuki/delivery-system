@@ -31,7 +31,7 @@ const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
 // 選び済みの見せ方（①の配送先名・②の商品と数量）。一覧の選択行（bg-blue-100）と同じ薄い青
 export const SELECTED_CHIP = 'rounded-md border border-blue-300 bg-blue-100 px-2.5 py-0.5 text-sm font-bold text-blue-900';
 export const SELECTED_FIELD = 'border-blue-300 bg-blue-100 font-bold text-blue-900';
-const WEEK_BUTTON =
+export const WEEK_BUTTON =
   'inline-flex items-center gap-0.5 rounded border border-gray-300 bg-white px-2 py-0.5 text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-300';
 const SORT_STORAGE_KEY = 'pool-new-order-sort';
 const COLUMN_LABELS: Record<string, string> = {
@@ -53,7 +53,7 @@ export function todayKey(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo' }).format(new Date());
 }
 
-function shortDate(date: string | null): string {
+export function shortDate(date: string | null): string {
   if (!date) return '—';
   const [, m, d] = date.split('-').map(Number);
   return `${m}/${d}（${weekdayOf(date)}）`;
@@ -75,10 +75,8 @@ export const STATUS_CLASS: Record<Cell['status'], string> = {
 };
 
 export default function NewOrderPanel({
-  onRegistered,
   onShowDay,
 }: {
-  onRegistered?: () => void;
   /** 受付完了の表示の「この日の受付を見る」から、確認・修正タブのその日へ移る */
   onShowDay?: (date: string) => void;
 }) {
@@ -278,7 +276,6 @@ export default function NewOrderPanel({
       });
       reset();
       loadRecent();
-      onRegistered?.();
     } catch {
       setMessage({ kind: 'ng', text: '受け付けられませんでした（通信に失敗しました）' });
     } finally {

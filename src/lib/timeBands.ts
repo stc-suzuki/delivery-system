@@ -91,3 +91,19 @@ export function stopArrivalConstraint(stop: {
   }
   return { arrivalTime: null, windowStart: null, windowEnd: null };
 }
+
+/**
+ * 受付を時間帯の表のどの列に入れるか（時間帯のkey、指定なしは'NONE'）。時刻指定はその時刻が入る時間帯。
+ * 区切りの時刻ちょうどは後の時間帯に、最初の時間帯より前は最初、最後の時間帯より後は最後の列に入れる
+ */
+export function arrivalColumnOf(stop: {
+  isTimeFixed: boolean;
+  requestedArrivalTime: Date | string | null;
+  requestedWindowStart: Date | string | null;
+  requestedWindowEnd: Date | string | null;
+}): string {
+  const at = stop.isTimeFixed && stop.requestedArrivalTime ? stop.requestedArrivalTime : stop.requestedWindowEnd ? stop.requestedWindowStart : null;
+  if (!at) return 'NONE';
+  const time = jstHhmm(new Date(at));
+  return (TIME_BANDS.find(b => time < b.end) ?? TIME_BANDS[TIME_BANDS.length - 1]).key;
+}

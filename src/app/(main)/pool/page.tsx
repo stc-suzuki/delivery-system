@@ -1,36 +1,26 @@
 'use client';
 
-import { useEffect, useState, useCallback, Suspense } from 'react';
+import { useEffect, useRef, useState, useCallback, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import {
-  format,
-  addDays,
-  addMonths,
-  subMonths,
-  startOfMonth,
-  endOfMonth,
-  startOfWeek,
-  endOfWeek,
-  eachDayOfInterval,
-  isSameMonth,
-} from 'date-fns';
-import { Package } from 'lucide-react';
+import { format, addDays } from 'date-fns';
+import { ChevronLeft, ChevronRight, Package } from 'lucide-react';
 import PageHeader from '@/components/ui/PageHeader';
 import RelativeDayBadge from '@/components/plans/RelativeDayBadge';
 import { isDefaultDayOff } from '@/lib/driverSchedule';
 import { checkCapacityOverflow } from '@/lib/loadCapacity';
 import { arrivalConflictText } from '@/lib/timeBands';
-import NewOrderPanel from '@/components/pool/NewOrderPanel';
+import NewOrderPanel, { WEEK_BUTTON } from '@/components/pool/NewOrderPanel';
 import RegisteredOrdersPanel, { RegisteredStop } from '@/components/pool/RegisteredOrdersPanel';
 import LocationOrdersPanel from '@/components/pool/LocationOrdersPanel';
+import WeekOrdersPanel from '@/components/pool/WeekOrdersPanel';
 import { weekdayOf } from '@/lib/weekday';
 
 // 荷物受付。「新規の受付」（電話で1件ずつ、空き日時を見て受け付ける。2026-11-16導入）と
-// 「登録内容の確認・修正」（日付を選んで、その日の受付を1件1行で見る・直す。2026-11-17作り直し）のタブ。
+// 「登録内容の確認・修正」（週の一覧から日を選び、その日の受付を1件1行で見る・直す）のタブ。
+// 以前の「日付で見る」（カレンダーで日を選ぶ）は、週の一覧から開くその日の画面に変えた（2026-12-14）。
 // 今までの「日付を選んで配送先にチェックを入れ、まとめて保存する」入力は、新規の受付に置き換えた
 
-const WEEKDAY_LABELS = ['日', '月', '火', '水', '木', '金', '土'];
 const DEFAULT_HORIZON_DAYS = 10;
 
 type ApiStop = RegisteredStop & { status: string };
@@ -74,24 +64,32 @@ function PoolPageContent() {
   const [registeredDates, setRegisteredDates] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [calendarMonth, setCalendarMonth] = useState(() => startOfMonth(new Date(initialDate)));
-  // 日ごとの受付件数と、未割当の受付が残っているか（配送計画の作成画面のカレンダーと同じ色分けにするため、同じAPIを使う。2026-11-17）
-  const [monthDays, setMonthDays] = useState<Record<string, { count: number; hasUnassigned: boolean }>>({});
   const [excludeWeekendsAndHolidays, setExcludeWeekendsAndHolidays] = useState(false);
   const [horizonDays, setHorizonDays] = useState(DEFAULT_HORIZON_DAYS);
-  // 確認・修正タブの見方：日付で見る（カレンダーで日を選ぶ）／配送先で探す（今日以降の受付を配送先から。2026-11-17導入）
-  const [editMode, setEditMode] = useState<'date' | 'location'>('date');
+  // 確認・修正タブの見方：week＝週ごとに見る（1週間の時間帯の表）、day＝その表などから開くその日の受付、
+  // location＝配送先で探す（今日以降の受付を配送先から）。日付付きのURLで開いたときはその日の受付を出す
+  const [editMode, setEditMode] = useState<'week' | 'day' | 'location'>(searchParams.get('date') ? 'day' : 'week');
+  // 「週ごとに見る」で出している週（その週の中の日付）
+  const [week, setWeek] = useState(initialDate);
 
   const switchTab = (next: 'new' | 'edit') => {
     if (next === tab) return;
     setTab(next);
-    const params = new URLSearchParams(searchParams.toString());
-    if (next === 'edit') params.set('tab', 'edit');
-    else {
-      params.delete('tab');
-      params.delete('date');
-    }
-    router.replace(`/pool${params.toString() ? `?${params}` : ''}`);
+    if (next === 'edit') setEditMode('week');
+    router.replace(next === 'edit' ? '/pool?tab=edit' : '/pool');
+  };
+
+  const showWeek = (d: string) => {
+    setWeek(d);
+    setEditMode('week');
+    router.replace('/pool?tab=edit');
+  };
+
+  const showDay = (d: string) => {
+    setTab('edit');
+    setEditMode('day');
+    setDate(d);
+    router.replace(`/pool?tab=edit&date=${d}`);
   };
 
   useEffect(() => {
@@ -106,22 +104,11 @@ function PoolPageContent() {
       .then((data: Product[]) => setProducts(Array.isArray(data) ? data : []));
   }, []);
 
-  const fetchMonthCounts = useCallback(async (month: Date) => {
-    // カレンダーグリッドは月の前後にはみ出す前月末・翌月初の日にちも表示するため、
-    // 表示範囲全体（calendarDaysと同じ計算）を渡す
-    const from = format(startOfWeek(startOfMonth(month)), 'yyyy-MM-dd');
-    const to = format(endOfWeek(endOfMonth(month)), 'yyyy-MM-dd');
-    const res = await fetch(`/api/plans/route-status-calendar?from=${from}&to=${to}`);
-    const data = await res.json();
-    setMonthDays(data.days ?? {});
-  }, []);
-
-  useEffect(() => {
-    fetchMonthCounts(calendarMonth);
-  }, [calendarMonth, fetchMonthCounts]);
-
+  // 前日・翌日を続けて押したとき、遅れて届いた前の日の応答を使わないための、最後に読み込んだ日
+  const latestDateRef = useRef(date);
   // silent: 修正・取り消しの後の読み直しでは「読み込み中...」に差し替えない（一覧の表示を保つ）
   const fetchPool = useCallback(async (targetDate: string, options: { silent?: boolean } = {}) => {
+    latestDateRef.current = targetDate;
     if (!options.silent) setLoading(true);
     setError('');
     try {
@@ -132,6 +119,7 @@ function PoolPageContent() {
         truckCapacity: TruckCapacitySummary;
         timeOverflow: TimeOverflowSummary;
       } = await poolRes.json();
+      if (latestDateRef.current !== targetDate) return;
       if (!poolRes.ok) throw new Error((poolData as unknown as { error?: string }).error ?? '受付の取得に失敗しました');
       setStops([...poolData.unassignedStops, ...poolData.assignedStops]);
       setTruckCapacity(poolData.truckCapacity);
@@ -139,34 +127,31 @@ function PoolPageContent() {
       const datesData: { dates: string[] } = await datesRes.json();
       setRegisteredDates(new Set(datesData.dates ?? []));
     } catch (err) {
-      setError(err instanceof Error ? err.message : '受付の取得に失敗しました');
+      if (latestDateRef.current === targetDate) setError(err instanceof Error ? err.message : '受付の取得に失敗しました');
     } finally {
-      setLoading(false);
+      if (latestDateRef.current === targetDate) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    if (tab === 'edit') fetchPool(date);
-  }, [date, tab, fetchPool]);
-
-  function changeDate(value: string) {
-    setDate(value);
-    router.replace(`/pool?tab=edit&date=${value}`);
-    const newMonth = startOfMonth(new Date(value));
-    if (newMonth.getTime() !== calendarMonth.getTime()) {
-      setCalendarMonth(newMonth);
-    }
-  }
+    if (tab === 'edit' && editMode === 'day') fetchPool(date);
+  }, [date, tab, editMode, fetchPool]);
 
   const today = format(new Date(), 'yyyy-MM-dd');
   const dateHasTrucks = registeredDates.has(date);
   const maxDate = format(addDays(new Date(), horizonDays), 'yyyy-MM-dd');
   const role = (session?.user as { role?: string } | undefined)?.role ?? 'STAFF';
   const canManageTrucks = (ROLE_RANK[role] ?? 0) >= 1;
-  const calendarDays = eachDayOfInterval({
-    start: startOfWeek(startOfMonth(calendarMonth)),
-    end: endOfWeek(endOfMonth(calendarMonth)),
-  });
+  // 前日・翌日のボタンで移る日（今日〜受付期間の終わり。土日祝を除く設定なら飛ばす）。無ければnull
+  const neighborDay = (step: 1 | -1): string | null => {
+    for (let d = addDays(new Date(`${date}T00:00:00`), step); ; d = addDays(d, step)) {
+      const key = format(d, 'yyyy-MM-dd');
+      if (step === 1 ? key > maxDate : key < today) return null;
+      if (key >= today && key <= maxDate && !(excludeWeekendsAndHolidays && isDefaultDayOff(d))) return key;
+    }
+  };
+  const prevDay = neighborDay(-1);
+  const nextDay = neighborDay(1);
 
   // その日の荷物の合計（配達完了分を除く）。判定には積載余裕率を差し引いた実効容量（effectiveM3）を使う
   const volumeM3 = sumPackagesVolume(stops.filter(s => s.status !== 'COMPLETED').flatMap(s => s.packages));
@@ -203,145 +188,48 @@ function PoolPageContent() {
         ))}
       </div>
       {tab === 'new' ? (
-        <NewOrderPanel
-          onRegistered={() => fetchMonthCounts(calendarMonth)}
-          onShowDay={d => {
-            setTab('edit');
-            setEditMode('date');
-            changeDate(d);
-          }}
-        />
+        <NewOrderPanel onShowDay={showDay} />
       ) : (
         <>
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex overflow-hidden rounded border border-gray-300 text-sm">
             {(
               [
-                ['date', '日付で見る'],
+                ['week', '週ごとに見る'],
                 ['location', '配送先で探す'],
               ] as const
             ).map(([key, label]) => (
               <button
                 key={key}
                 type="button"
-                onClick={() => setEditMode(key)}
+                onClick={() => {
+                  if (key === 'week') showWeek(editMode === 'day' ? date : week);
+                  else setEditMode('location');
+                }}
                 className={`border-l border-gray-300 px-3 py-1 first:border-l-0 ${
-                  editMode === key ? 'bg-blue-100 font-bold text-blue-900' : 'bg-white text-gray-600'
+                  (editMode === 'day' ? 'week' : editMode) === key ? 'bg-blue-100 font-bold text-blue-900' : 'bg-white text-gray-600'
                 }`}
               >
                 {label}
               </button>
             ))}
           </span>
+          {editMode === 'week' && <span className="text-xs text-gray-500">日付を押すとその日の受付を開き、修正・取り消しができます</span>}
           {editMode === 'location' && <span className="text-xs text-gray-500">日付が分からない変更・取り消しの電話のときに使います</span>}
         </div>
-        {editMode === 'location' ? (
-          <LocationOrdersPanel
-            products={products}
-            canManageTrucks={canManageTrucks}
-            onChanged={async () => {
-              await Promise.all([fetchPool(date, { silent: true }), fetchMonthCounts(calendarMonth)]);
-            }}
-          />
+        {editMode === 'week' ? (
+          <WeekOrdersPanel week={week} maxDate={maxDate} onWeekChange={setWeek} onShowDay={showDay} />
+        ) : editMode === 'location' ? (
+          <LocationOrdersPanel products={products} canManageTrucks={canManageTrucks} />
         ) : (
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
-          <div className="rounded-lg border border-gray-200 bg-white p-2 shadow-sm lg:w-[340px] lg:shrink-0">
-            <div className="mb-2 flex items-center justify-between">
-              <button
-                type="button"
-                onClick={() => setCalendarMonth(subMonths(calendarMonth, 1))}
-                className="rounded px-2 py-1 text-sm text-gray-500 hover:bg-gray-100"
-              >
-                ← 前月
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <button type="button" onClick={() => showWeek(date)} className="text-sm text-blue-600 hover:underline">
+                ← 週の一覧に戻る
               </button>
-              <span className="text-sm font-semibold text-gray-700">{format(calendarMonth, 'yyyy年M月')}</span>
-              <button
-                type="button"
-                onClick={() => setCalendarMonth(addMonths(calendarMonth, 1))}
-                className="rounded px-2 py-1 text-sm text-gray-500 hover:bg-gray-100"
-              >
-                次月 →
+              <button type="button" onClick={() => prevDay && showDay(prevDay)} disabled={!prevDay} className={WEEK_BUTTON}>
+                <ChevronLeft className="h-3.5 w-3.5" />前日
               </button>
-            </div>
-
-            <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-gray-500">
-              {WEEKDAY_LABELS.map(w => (
-                <div key={w} className="py-1">
-                  {w}
-                </div>
-              ))}
-            </div>
-            <div className="grid grid-cols-7 gap-1">
-              {calendarDays.map(day => {
-                const dayStr = format(day, 'yyyy-MM-dd');
-                const inCurrentMonth = isSameMonth(day, calendarMonth);
-                const inRange = dayStr >= today && dayStr <= maxDate && !(excludeWeekendsAndHolidays && isDefaultDayOff(day));
-                const locationCount = monthDays[dayStr]?.count ?? 0;
-                const hasUnassigned = monthDays[dayStr]?.hasUnassigned ?? false;
-                const isRegistered = locationCount > 0;
-                const isSelected = dayStr === date;
-                const isToday = dayStr === today;
-
-                return (
-                  <button
-                    type="button"
-                    key={dayStr}
-                    disabled={!inRange}
-                    onClick={() => changeDate(dayStr)}
-                    className={[
-                      'flex h-11 flex-col items-center justify-center rounded border text-xs transition-colors',
-                      !inCurrentMonth && 'opacity-40',
-                      !inRange && 'cursor-not-allowed bg-gray-200 text-gray-400',
-                      inRange && isRegistered && hasUnassigned && 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100',
-                      inRange && isRegistered && !hasUnassigned && 'border-blue-400 bg-blue-100 text-blue-900 hover:bg-blue-200',
-                      inRange && !isRegistered && 'border-gray-400 bg-white text-gray-800 hover:bg-gray-50',
-                      isSelected && 'relative z-10 border-red-500 ring-2 ring-red-500 ring-inset',
-                      isToday && !isSelected && 'border-gray-400',
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                  >
-                    <span className={isToday ? 'font-bold' : ''}>{format(day, 'd')}</span>
-                    {isRegistered ? (
-                      <span
-                        className={`mt-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold text-white ${
-                          hasUnassigned ? 'bg-amber-500' : 'bg-blue-600'
-                        }`}
-                      >
-                        {locationCount}件
-                      </span>
-                    ) : inRange ? (
-                      <span className="mt-0.5 text-[10px] text-gray-500">未登録</span>
-                    ) : (
-                      <span className="mt-0.5 text-[10px] text-gray-400">対象外</span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="mt-2 flex flex-col gap-1 text-xs text-gray-500">
-              <span className="flex items-center gap-1.5">
-                <span className="inline-block h-3 w-3 shrink-0 rounded border border-blue-400 bg-blue-100" />
-                受付あり（すべてのトラックに割当済み）
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="inline-block h-3 w-3 shrink-0 rounded border border-amber-300 bg-amber-50" />
-                受付あり（未割当あり）
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="inline-block h-3 w-3 shrink-0 rounded border border-gray-400 bg-white" />
-                受付なし
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="inline-block h-3 w-3 shrink-0 rounded bg-gray-200" />
-                受付期間外
-              </span>
-            </div>
-          </div>
-
-          <div className="min-w-0 flex-1 space-y-3">
-            <div className="flex items-center gap-3">
               <p className="text-sm text-gray-600">
                 対象日:{' '}
                 <span className="text-[22px] font-semibold text-gray-800">
@@ -349,6 +237,9 @@ function PoolPageContent() {
                   <span className="ml-0.5 text-sm font-normal text-gray-600">（{weekdayOf(date)}）</span>
                 </span>
               </p>
+              <button type="button" onClick={() => nextDay && showDay(nextDay)} disabled={!nextDay} className={WEEK_BUTTON}>
+                翌日<ChevronRight className="h-3.5 w-3.5" />
+              </button>
               <RelativeDayBadge date={date} />
               <span className="text-sm text-gray-600">受付 {stops.length}件</span>
             </div>
@@ -444,14 +335,11 @@ function PoolPageContent() {
                   stops={stops}
                   products={products}
                   canManageTrucks={canManageTrucks}
-                  onChanged={async () => {
-                    await Promise.all([fetchPool(date, { silent: true }), fetchMonthCounts(calendarMonth)]);
-                  }}
+                  onChanged={() => fetchPool(date, { silent: true })}
                 />
               </>
             )}
           </div>
-        </div>
         )}
         </>
       )}

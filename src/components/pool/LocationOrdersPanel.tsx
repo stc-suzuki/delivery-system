@@ -2,7 +2,7 @@
 
 // 荷物受付「登録内容の確認・修正」の「配送先で探す」（2026-11-17導入）。日付を覚えていない変更・取り消しの
 // 電話のとき、配送先名・電話番号から今日以降の受付を探す。左に今日以降に受付がある配送先だけを件数付きで並べ、
-// 選ぶと右にその配送先の受付が日付をまたいで並ぶ。「編集」は日付で見るときと同じ編集欄（EditOrder）
+// 選ぶと右にその配送先の受付が日付をまたいで並ぶ。「編集」はその日の受付の画面と同じ編集欄（EditOrder）
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, AlertTriangle, Lock, Pencil, X } from 'lucide-react';
 import { ArrivalTag, EditOrder, Product, RegisteredStop } from '@/components/pool/RegisteredOrdersPanel';
@@ -16,11 +16,9 @@ type UpcomingStop = RegisteredStop & {
 export default function LocationOrdersPanel({
   products,
   canManageTrucks,
-  onChanged,
 }: {
   products: Product[];
   canManageTrucks: boolean;
-  onChanged: () => Promise<void> | void;
 }) {
   const [stops, setStops] = useState<UpcomingStop[] | null>(null);
   const [search, setSearch] = useState('');
@@ -56,7 +54,6 @@ export default function LocationOrdersPanel({
   const selected = locations.find(l => l.id === locationId) ?? null;
   const orders = (stops ?? []).filter(s => s.location.id === locationId);
 
-  // 左の幅は「日付で見る」のカレンダー（340px）・間隔（16px）と同じにする（2026-11-17ユーザー指定）
   return (
     <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start">
       <div className="rounded-lg border border-panel-line bg-white p-2">
@@ -112,7 +109,7 @@ export default function LocationOrdersPanel({
           <p className="rounded-lg border border-panel-line bg-panel px-3 py-6 text-center text-sm text-gray-500">左の一覧から配送先を選んでください</p>
         ) : (
           <>
-            {/* 「日付で見る」の「対象日: 11/18」と同じ見せ方（2026-11-17ユーザー指定） */}
+            {/* その日の受付の画面の「対象日: 11/18」と同じ見せ方（2026-11-17ユーザー指定） */}
             <div className="flex flex-wrap items-center gap-3">
               <p className="text-sm text-gray-600">
                 配送先: <span className="text-lg font-semibold text-gray-800">{selected.name}</span>
@@ -187,7 +184,7 @@ export default function LocationOrdersPanel({
                       onDone={async text => {
                         setEditingId(null);
                         setMessage({ kind: 'ok', text });
-                        await Promise.all([load(), onChanged()]);
+                        await load();
                       }}
                       onError={text => setMessage({ kind: 'ng', text })}
                     />
