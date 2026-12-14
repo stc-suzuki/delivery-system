@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Lock, Pencil, Plus, Trash2, Calendar, Check, AlertTriangle } from 'lucide-react';
 import { useDialog } from '@/components/ui/DialogProvider';
 import { ArrivalSelect, TIME_PENDING } from '@/components/plans/PoolEditor';
-import { DayRow, Day, Cell, COLUMN_LABELS, SELECTED_FIELD, dayLabel, hhmm, todayKey } from '@/components/pool/NewOrderPanel';
+import { WeekTable, Day, Cell, SELECTED_FIELD, dayLabel, hhmm, todayKey } from '@/components/pool/NewOrderPanel';
 import { bandOfWindow, windowLabel } from '@/lib/timeBands';
 
 type ApiPackage = { id: string; productId: string | null; name: string; width: number; depth: number; height: number };
@@ -212,6 +212,8 @@ export function EditOrder({
   const [arrival, setArrival] = useState(() => arrivalValueOf(stop));
   const [targetDate, setTargetDate] = useState(date);
   const [showMove, setShowMove] = useState(false);
+  // 配送日の変更の表で出している週。開いたときは今選んでいる配送日の週を出す
+  const [week, setWeek] = useState(date);
   const [days, setDays] = useState<Day[] | null>(null);
   const [checking, setChecking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -360,7 +362,10 @@ export function EditOrder({
             <span className={targetDate !== date ? `rounded border px-1.5 ${SELECTED_FIELD}` : ''}>{dayLabel(targetDate, today)}</span>
             <button
               type="button"
-              onClick={() => setShowMove(v => !v)}
+              onClick={() => {
+                setWeek(targetDate);
+                setShowMove(v => !v);
+              }}
               className="inline-flex items-center gap-1 text-xs text-blue-600 hover:underline"
             >
               <Calendar className="h-3 w-3" />
@@ -373,23 +378,20 @@ export function EditOrder({
       {showMove && arr && days && (
         <div className="rounded border border-gray-200 bg-white p-2">
           <p className="mb-1 text-xs text-gray-600">移す日を選んでください（今の荷物・到着の指定で判定しています）</p>
-          <div className="grid max-w-xl items-center gap-x-1 gap-y-0.5 text-xs" style={{ gridTemplateColumns: '7.5rem 4rem minmax(0, 1fr)' }}>
-            <span />
-            <span className="text-center text-gray-500">{arr.key === 'TIME' ? arr.time : COLUMN_LABELS[arr.key]}</span>
-            <span className="text-gray-500">受け付けられない理由</span>
-            {days.map(day => (
-              <DayRow
-                key={day.date}
-                day={day}
-                label={dayLabel(day.date, today)}
-                columns={[arr.key]}
-                selected={{ date: targetDate, key: arr.key }}
-                peek={null}
-                onPick={(_key, cell) => {
-                  if (cell.status === 'ok' || cell.status === 'tight') setTargetDate(day.date);
-                }}
-              />
-            ))}
+          {/* 週を切り替えても選んだ配送日は変えない（上の「配送日」に出ているため） */}
+          <div className="max-w-xl">
+            <WeekTable
+              days={days}
+              week={week}
+              onWeekChange={setWeek}
+              columns={[arr.key]}
+              time={arr.time}
+              selected={{ date: targetDate, key: arr.key }}
+              peek={null}
+              onPick={(d, _key, cell) => {
+                if (cell.status === 'ok' || cell.status === 'tight') setTargetDate(d);
+              }}
+            />
           </div>
         </div>
       )}
