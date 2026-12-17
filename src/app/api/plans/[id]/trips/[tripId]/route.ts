@@ -40,7 +40,7 @@ export async function DELETE(
     const stopCount = await prisma.deliveryStop.count({ where: { tripId: trip.id } });
     if (stopCount > 0) {
       return NextResponse.json(
-        { error: 'この便には配送先が割り当てられているため削除できません' },
+        { error: 'この便には配送先が振り分けられているため削除できません' },
         { status: 400 }
       );
     }

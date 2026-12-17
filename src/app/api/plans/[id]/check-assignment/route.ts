@@ -20,24 +20,24 @@ export async function POST(
     const truckOk = await checkTruckAvailable(route.routeDate, truckId, route.id);
     if (!truckOk) {
       const truck = await prisma.truck.findUnique({ where: { id: truckId } });
-      return NextResponse.json({ error: `トラック ${truck?.plateNo ?? truckId} は同日に既に割り当てられています` }, { status: 400 });
+      return NextResponse.json({ error: `トラック ${truck?.plateNo ?? truckId} は、同じ日にすでに登録されています` }, { status: 400 });
     }
 
     const driverOk = await checkDriverAvailable(route.routeDate, driverId, route.id);
     if (!driverOk) {
       const driver = await prisma.driver.findUnique({ where: { id: driverId } });
-      return NextResponse.json({ error: `ドライバー ${driver?.name ?? driverId} は同日に既に割り当てられています` }, { status: 400 });
+      return NextResponse.json({ error: `ドライバー ${driver?.name ?? driverId} は、同じ日にほかのトラックで登録されています` }, { status: 400 });
     }
 
     const dayOffOk = await checkDriverNotOnDayOff(route.routeDate, driverId);
     if (!dayOffOk) {
       const driver = await prisma.driver.findUnique({ where: { id: driverId } });
-      return NextResponse.json({ error: `ドライバー ${driver?.name ?? driverId} は当日休日として設定されているため、割り当てられません` }, { status: 400 });
+      return NextResponse.json({ error: `ドライバー ${driver?.name ?? driverId} はこの日が休日のため、選べません` }, { status: 400 });
     }
 
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error(error);
-    return NextResponse.json({ error: '割り当ての確認に失敗しました' }, { status: 500 });
+    return NextResponse.json({ error: '登録内容の確認に失敗しました' }, { status: 500 });
   }
 }

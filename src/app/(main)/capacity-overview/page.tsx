@@ -49,7 +49,7 @@ export default function CapacityOverviewPage() {
       <PageHeader
         icon={ClipboardCheck}
         title="荷物受付状況の確認"
-        description="「荷物受付」で登録されたデータのうち、容量オーバー・時間オーバー・時間指定の重なり・未割当がないかをまとめてチェックできます。"
+        description="「荷物受付」で登録されたデータのうち、容量オーバー・時間オーバー・時間指定の重なり・未配車がないかをまとめてチェックできます。"
         tint="blueSoft"
       />
       <p className="text-xs text-gray-500">
@@ -72,7 +72,7 @@ export default function CapacityOverviewPage() {
                 <th className="px-3 py-2">使用率</th>
                 <th className="px-3 py-2">時間</th>
                 <th className="px-3 py-2">時間指定</th>
-                <th className="px-3 py-2">未割当</th>
+                <th className="px-3 py-2">未配車</th>
                 <th className="px-3 py-2" />
               </tr>
             </thead>

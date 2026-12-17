@@ -256,7 +256,7 @@ export async function PUT(req: NextRequest) {
       if (existing.length > 0) {
         const assigned = existing.find(s => s.routeId !== null);
         if (assigned) {
-          notSaved.push({ locationName, reason: '既にトラックへ割当済みのため、この画面からの新規登録をスキップしました' });
+          notSaved.push({ locationName, reason: '配車済みのため、この画面からの新規登録をスキップしました' });
         } else {
           const who = existing[0].updatedByName;
           notSaved.push({
@@ -299,7 +299,7 @@ export async function PUT(req: NextRequest) {
         continue;
       }
       if (existing.routeId !== null) {
-        notSaved.push({ locationName, reason: '既にトラックへ割当済みのため、この画面から変更できませんでした' });
+        notSaved.push({ locationName, reason: '配車済みのため、この画面から変更できませんでした' });
         continue;
       }
 
@@ -338,7 +338,7 @@ export async function PUT(req: NextRequest) {
       if (!existing) continue; // 既に無い（誰かが先に削除済み）なら何もしない
       const locationName = existing.location.name;
       if (existing.routeId !== null) {
-        notSaved.push({ locationName, reason: '既にトラックへ割当済みのため削除できませんでした' });
+        notSaved.push({ locationName, reason: '配車済みのため削除できませんでした' });
         continue;
       }
       const result = await prisma.deliveryStop.deleteMany({ where: { id: item.stopId, version: item.version, routeId: null } });

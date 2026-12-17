@@ -118,6 +118,6 @@ export async function GET(
     return NextResponse.json({ suggestions, unassignedStops });
   } catch (error) {
     console.error(error);
-    return NextResponse.json({ error: '参考割当案の計算に失敗しました' }, { status: 500 });
+    return NextResponse.json({ error: '振り分けの参考案の計算に失敗しました' }, { status: 500 });
   }
 }

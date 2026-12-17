@@ -66,7 +66,7 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: '本社での積み込み時間は正の整数で入力してください' }, { status: 400 });
     }
     if (assignmentStrategy !== 'SWEEP' && assignmentStrategy !== 'SWEEP_BALANCED') {
-      return NextResponse.json({ error: 'AI提案の割当方式の指定が不正です' }, { status: 400 });
+      return NextResponse.json({ error: 'AI提案の振り分け方の指定が不正です' }, { status: 400 });
     }
     if (!Number.isInteger(averageSpeedKmh) || averageSpeedKmh < 5 || averageSpeedKmh > 100) {
       return NextResponse.json({ error: '移動時間の平均時速は5〜100の整数で入力してください' }, { status: 400 });

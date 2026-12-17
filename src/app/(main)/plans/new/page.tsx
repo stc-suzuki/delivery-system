@@ -289,7 +289,7 @@ function NewPlanPageContent() {
                   {registeredLocations.length}
                 </span>
                 {unassignedLocationCount > 0 && (
-                  <span className="whitespace-nowrap text-xs text-amber-700">（未割当 {unassignedLocationCount}）</span>
+                  <span className="whitespace-nowrap text-xs text-amber-700">（未配車 {unassignedLocationCount}）</span>
                 )}
               </div>
             </div>
@@ -329,9 +329,9 @@ function NewPlanPageContent() {
                     配送計画一覧へ
                   </>
                 ) : isPastDate
-                    ? '配送先・荷物の割当へ進む（確認のみ）'
+                    ? '配送先の振り分けを見る（確認のみ）'
                     : hasAnyAssignedLocation
-                      ? 'トラックに配送先・荷物を割当てる'
+                      ? '配送先をトラックに振り分ける'
                       : '確定'}
               </button>
             )}

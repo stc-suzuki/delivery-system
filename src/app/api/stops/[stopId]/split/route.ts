@@ -21,7 +21,7 @@ export async function POST(
     }
     if (stop.routeId !== null) {
       return NextResponse.json(
-        { error: '割当済みの停車地は分割できません。未割当の停車地のみ分割できます' },
+        { error: '配車済みの停車地は分割できません。未配車の停車地のみ分割できます' },
         { status: 400 }
       );
     }

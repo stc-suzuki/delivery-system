@@ -138,7 +138,7 @@ export default function TrucksPage() {
       if (!res.ok) throw new Error(data.error);
       if (data.mode === 'deactivated') {
         await warnDialog(
-          `「${t.plateNo}」には過去の配送実績があるため完全には削除できません。今後の割当に使われないよう、廃車済み状態に変更しました。`,
+          `「${t.plateNo}」には過去の配送実績があるため完全には削除できません。今後の配送では選べないよう、廃車済み状態に変更しました。`,
           { title: '廃車済み状態に変更しました' }
         );
       }

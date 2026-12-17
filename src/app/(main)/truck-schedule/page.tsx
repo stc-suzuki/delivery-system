@@ -181,7 +181,7 @@ function TruckSchedulePageContent() {
     if (!isAdding && savedTruckIds.has(truckId)) {
       const truck = trucks.find(t => t.id === truckId);
       const ok = await confirmDialog(
-        `${truck?.plateNo ?? 'このトラック'}は登録済みです。チェックを外すと保存時にこのトラックの割当が解除されます。よろしいですか？`
+        `${truck?.plateNo ?? 'このトラック'}は登録済みです。チェックを外して保存すると、このトラックに振り分けた配送先は未配車に戻ります。よろしいですか？`
       );
       if (!ok) return;
     }

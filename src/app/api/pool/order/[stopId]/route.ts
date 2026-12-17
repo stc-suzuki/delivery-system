@@ -38,7 +38,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { stopId: st
       return NextResponse.json({ error: 'この受付は既に取り消されています' }, { status: 404 });
     }
     if (stop.routeId !== null) {
-      return NextResponse.json({ error: '既にトラックへ割当済みのため、修正できません' }, { status: 409 });
+      return NextResponse.json({ error: '配車済みのため、修正できません' }, { status: 409 });
     }
     if (stop.version !== version) {
       return NextResponse.json(
@@ -116,7 +116,7 @@ export async function DELETE(req: NextRequest, { params }: { params: { stopId: s
     const stop = await prisma.deliveryStop.findUnique({ where: { id: params.stopId } });
     if (!stop) return NextResponse.json({ ok: true }); // 既に無い（誰かが先に取り消した）
     if (stop.routeId !== null) {
-      return NextResponse.json({ error: '既にトラックへ割当済みのため、取り消せません' }, { status: 409 });
+      return NextResponse.json({ error: '配車済みのため、取り消せません' }, { status: 409 });
     }
     const result = await prisma.deliveryStop.deleteMany({ where: { id: stop.id, version, routeId: null } });
     if (result.count === 0) {

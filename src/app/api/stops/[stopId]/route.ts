@@ -22,7 +22,7 @@ export async function PATCH(
       return NextResponse.json({ error: '停車地が見つかりません' }, { status: 404 });
     }
     if (stop.route && stop.route.status !== 'PENDING') {
-      return NextResponse.json({ error: '稼働中のため手動割当の変更はできません' }, { status: 400 });
+      return NextResponse.json({ error: '稼働中のため振り分けの変更はできません' }, { status: 400 });
     }
 
     const body = await req.json();
@@ -46,7 +46,7 @@ export async function PATCH(
         return NextResponse.json({ error: '指定されたルートが見つかりません' }, { status: 400 });
       }
       if (targetRoute.status !== 'PENDING') {
-        return NextResponse.json({ error: 'このルートは稼働中のため手動割当はできません' }, { status: 400 });
+        return NextResponse.json({ error: 'このルートは稼働中のため振り分けできません' }, { status: 400 });
       }
       if (!canEditRoute(targetRoute, await getEditHorizonDays())) {
         return NextResponse.json({ error: `トラック ${targetRoute.truck.plateNo} のルートは編集できません` }, { status: 403 });
@@ -58,7 +58,7 @@ export async function PATCH(
       // ルートは常に便（RouteTrip）を1件以上持つ不変条件のため、割当には必ずどの便かの指定が必要
       const trip = tripId ? targetRoute.trips.find(t => t.id === tripId) : undefined;
       if (!trip) {
-        return NextResponse.json({ error: '割り当てる便を指定してください' }, { status: 400 });
+        return NextResponse.json({ error: '振り分ける便を指定してください' }, { status: 400 });
       }
       const resolvedTripId: string = trip.id;
 
@@ -97,6 +97,6 @@ export async function PATCH(
     return NextResponse.json({ stop: updatedStop, warnings });
   } catch (error) {
     console.error(error);
-    return NextResponse.json({ error: '割当の更新に失敗しました' }, { status: 500 });
+    return NextResponse.json({ error: '振り分けの更新に失敗しました' }, { status: 500 });
   }
 }

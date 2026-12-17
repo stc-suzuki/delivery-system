@@ -86,7 +86,7 @@ export default function DriversPage() {
       if (!res.ok) throw new Error(data.error);
       if (data.mode === 'deactivated') {
         await warnDialog(
-          `「${d.name}」には過去の配送実績があるため完全には削除できません。今後の割当に使われないよう、非稼働状態に変更しました。`,
+          `「${d.name}」には過去の配送実績があるため完全には削除できません。今後の配送では選べないよう、非稼働状態に変更しました。`,
           { title: '非稼働状態に変更しました' }
         );
       }

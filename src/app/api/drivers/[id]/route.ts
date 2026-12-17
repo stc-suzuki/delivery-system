@@ -26,7 +26,7 @@ export async function DELETE(
     });
     if (activeRouteCount > 0) {
       return NextResponse.json(
-        { error: 'このドライバーは進行中または予定の配送ルートに割り当てられているため削除できません' },
+        { error: 'このドライバーは進行中または予定の配送ルートで使われているため削除できません' },
         { status: 400 }
       );
     }

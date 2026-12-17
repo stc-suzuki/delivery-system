@@ -103,7 +103,7 @@ export default function WeekOrdersPanel({
         <span className="text-gray-500 sm:ml-auto">
           <span className="font-semibold text-red-600">10:00</span> のような赤字は時刻指定、
           <Lock className="mx-0.5 inline h-3 w-3 align-[-1px] text-blue-600" aria-hidden />
-          はトラックに割当済み（修正できません）
+          は配車済み（修正できません）
         </span>
       </div>
 
@@ -144,7 +144,7 @@ export default function WeekOrdersPanel({
                       <span className="block text-gray-500">
                         {dayStops.length}件
                         {/* まだトラックに割り当てていない受付が残っている日が分かるように */}
-                        {date >= today && unassigned > 0 && <span className="text-amber-700">（未割当{unassigned}）</span>}
+                        {date >= today && unassigned > 0 && <span className="text-amber-700">（未配車{unassigned}）</span>}
                       </span>
                     )}
                   </th>
@@ -161,8 +161,8 @@ export default function WeekOrdersPanel({
                             {s.location.name}
                             {/* その日の受付の画面と同じ鍵の印。過ぎた日はどれも直せないので付けない */}
                             {s.routeId && date >= today && (
-                              <span title="トラックに割当済みのため修正できません">
-                                <Lock className="ml-1 inline h-3 w-3 align-[-1px] text-blue-600" aria-label="割当済み" />
+                              <span title="配車済みのため修正できません">
+                                <Lock className="ml-1 inline h-3 w-3 align-[-1px] text-blue-600" aria-label="配車済み" />
                               </span>
                             )}
                           </div>

@@ -127,7 +127,7 @@ export async function POST(
         stop.stopDate.getTime() !== route.routeDate.getTime()
       ) {
         return NextResponse.json(
-          { error: '選択した配送先は既に割り当てられているか、削除されています。画面を再読み込みしてください' },
+          { error: '選択した配送先は既に配車済みか、削除されています。画面を再読み込みしてください' },
           { status: 400 }
         );
       }

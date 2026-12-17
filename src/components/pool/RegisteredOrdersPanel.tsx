@@ -149,12 +149,12 @@ export default function RegisteredOrdersPanel({
                     s.route.truck.plateNo
                   )
                 ) : (
-                  '未割当'
+                  '未配車'
                 )}
               </span>
               <span className="text-right">
                 {s.route ? (
-                  <Lock className="ml-auto h-4 w-4 text-blue-600" aria-label="トラックに割当済みのため修正できません" />
+                  <Lock className="ml-auto h-4 w-4 text-blue-600" aria-label="配車済みのため修正できません" />
                 ) : (
                   <button
                     type="button"
@@ -188,7 +188,7 @@ export default function RegisteredOrdersPanel({
         ))}
       </div>
       <p className="text-xs text-gray-500">
-        鍵の印の行はトラックに割当済みのため、この画面では修正できません（配送管理者が配送計画の画面で未割当に戻すと修正できます）。
+        鍵の印の行は配車済みのため、この画面では修正できません（配送管理者が配送計画の画面で未配車に戻すと修正できます）。
       </p>
     </div>
   );

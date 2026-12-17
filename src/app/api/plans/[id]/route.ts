@@ -82,12 +82,12 @@ export async function PATCH(
       const driverOk = await checkDriverAvailable(route.routeDate, driverId, route.id);
       if (!driverOk) {
         const driver = await prisma.driver.findUnique({ where: { id: driverId } });
-        return NextResponse.json({ error: `ドライバー ${driver?.name ?? driverId} は同日に既に割り当てられています` }, { status: 400 });
+        return NextResponse.json({ error: `ドライバー ${driver?.name ?? driverId} は、同じ日にほかのトラックで登録されています` }, { status: 400 });
       }
       const dayOffOk = await checkDriverNotOnDayOff(route.routeDate, driverId);
       if (!dayOffOk) {
         const driver = await prisma.driver.findUnique({ where: { id: driverId } });
-        return NextResponse.json({ error: `ドライバー ${driver?.name ?? driverId} は当日休日として設定されているため、割り当てられません` }, { status: 400 });
+        return NextResponse.json({ error: `ドライバー ${driver?.name ?? driverId} はこの日が休日のため、選べません` }, { status: 400 });
       }
       await prisma.planRoute.update({ where: { id: route.id }, data: { driverId } });
     }

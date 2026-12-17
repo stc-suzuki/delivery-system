@@ -42,7 +42,7 @@ export async function POST(
       include: { location: true, packages: true },
     });
     if (poolStops.length === 0) {
-      return NextResponse.json({ error: '未割当の配送先がありません' }, { status: 400 });
+      return NextResponse.json({ error: '未配車の配送先がありません' }, { status: 400 });
     }
 
     const settings = await prisma.systemSetting.upsert({
@@ -106,7 +106,7 @@ export async function POST(
       const total = (existingCounts.get(routeId) ?? 0) + newCount;
       if (total > MAX_STOPS_PER_ROUTE) {
         return NextResponse.json(
-          { error: `1ルートあたりの停車地は最大${MAX_STOPS_PER_ROUTE}件までです。個別に手動割当してください` },
+          { error: `1ルートあたりの停車地は最大${MAX_STOPS_PER_ROUTE}件までです。個別に振り分けてください` },
           { status: 400 }
         );
       }

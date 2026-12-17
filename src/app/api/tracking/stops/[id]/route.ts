@@ -25,7 +25,7 @@ export async function PATCH(
       return NextResponse.json({ error: '対象の停車地が見つかりません（配送ルートが削除された可能性があります）' }, { status: 404 });
     }
     if (!target.route) {
-      return NextResponse.json({ error: 'この停車地はまだトラックに割り当てられていません' }, { status: 400 });
+      return NextResponse.json({ error: 'この停車地はまだトラックに振り分けられていません' }, { status: 400 });
     }
     const { loggedIn, denied } = await checkDriverAccess(req, target.route.routeDate);
     if (denied) return denied;
@@ -44,7 +44,7 @@ export async function PATCH(
 
     const route = stop.route;
     if (!route) {
-      return NextResponse.json({ error: 'この停車地はまだトラックに割り当てられていません' }, { status: 400 });
+      return NextResponse.json({ error: 'この停車地はまだトラックに振り分けられていません' }, { status: 400 });
     }
 
     // 運送開始ボタンの押し忘れ対策: 未開始のまま最初の完了操作が行われたらルートを進行中にする

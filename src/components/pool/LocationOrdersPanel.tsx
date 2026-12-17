@@ -154,12 +154,12 @@ export default function LocationOrdersPanel({
                           s.route.truck.plateNo
                         )
                       ) : (
-                        '未割当'
+                        '未配車'
                       )}
                     </span>
                     <span className="text-right">
                       {s.route ? (
-                        <Lock className="ml-auto h-4 w-4 text-blue-600" aria-label="トラックに割当済みのため修正できません" />
+                        <Lock className="ml-auto h-4 w-4 text-blue-600" aria-label="配車済みのため修正できません" />
                       ) : (
                         <button
                           type="button"
@@ -193,7 +193,7 @@ export default function LocationOrdersPanel({
               ))}
               {orders.length === 0 && <p className="px-3 py-4 text-sm text-gray-500">この配送先の今日以降の受付はありません</p>}
             </div>
-            <p className="text-xs text-gray-500">鍵の印の受付はトラックに割当済みのため、この画面では修正できません。</p>
+            <p className="text-xs text-gray-500">鍵の印の受付は配車済みのため、この画面では修正できません。</p>
           </>
         )}
       </div>

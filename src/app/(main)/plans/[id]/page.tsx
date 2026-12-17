@@ -382,7 +382,7 @@ export default function PlanDetailPage() {
           }}
           className="shrink-0 rounded border border-gray-300 px-1 py-0.5 text-xs"
         >
-          <option value="">未割当に戻す</option>
+          <option value="">未配車に戻す</option>
           {assignmentRouteOptions.map(o => (
             <option key={o.value} value={o.value}>{o.label}</option>
           ))}
@@ -537,7 +537,7 @@ export default function PlanDetailPage() {
       }
       await refreshPlanAndAssignments();
     } catch (err) {
-      setError(err instanceof Error ? err.message : '割当の更新に失敗しました');
+      setError(err instanceof Error ? err.message : '振り分けの更新に失敗しました');
     } finally {
       setBusy(false);
     }
@@ -563,7 +563,7 @@ export default function PlanDetailPage() {
     const target = siblingRoutes.find(r => r.id === targetRouteId);
     const stopIds = target ? target.stops.map(s => s.id) : [];
     if (stopIds.length === 0) return;
-    if (!(await confirmDialog('このトラックに割り当てられている荷物をすべて未割当（プール）に戻しますか？'))) {
+    if (!(await confirmDialog('このトラックに振り分けた荷物を、すべて未配車に戻しますか？'))) {
       return;
     }
     setBusy(true);
@@ -580,7 +580,7 @@ export default function PlanDetailPage() {
       }
       await refreshPlanAndAssignments();
     } catch (err) {
-      setError(err instanceof Error ? err.message : '未割当への変更に失敗しました');
+      setError(err instanceof Error ? err.message : '未配車への変更に失敗しました');
     } finally {
       setBusy(false);
     }
@@ -887,7 +887,7 @@ export default function PlanDetailPage() {
         description={
           started
             ? '本日分のルートに配送先の追加・変更を行います。配送中のルートに影響する可能性があるため注意してください。'
-            : 'トラックに配送先・荷物を割当てます。'
+            : '配送先・荷物をトラックに振り分けます。'
         }
         action={
           <span
@@ -945,7 +945,7 @@ export default function PlanDetailPage() {
 
           {started ? (
             <div className="rounded-lg border border-panel-line bg-panel p-3 shadow-sm">
-              <h2 className="mb-2 text-sm font-semibold text-gray-700">トラック・ドライバーの割当</h2>
+              <h2 className="mb-2 text-sm font-semibold text-gray-700">トラックとドライバーの組み合わせ</h2>
               <div className="flex items-center gap-2">
                 <select
                   value={assignments[0].truckId}
@@ -1020,7 +1020,7 @@ export default function PlanDetailPage() {
                     r.trips.length <= 1
                       ? '最後の1便は削除できません'
                       : lastTripStopCount > 0
-                      ? 'この便に配送先が割り当てられているため削除できません'
+                      ? 'この便には配送先が振り分けられているため削除できません'
                       : undefined;
                   return (
                     <li key={r.id} className="py-1.5 first:pt-0 last:pb-0">
@@ -1097,7 +1097,7 @@ export default function PlanDetailPage() {
             <div className="space-y-4">
               <div className="rounded-lg border border-panel-line bg-panel p-3 shadow-sm">
                 <div className="mb-2 flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-gray-700">（稼働後に追加された）配送先の割当</h2>
+                  <h2 className="text-sm font-semibold text-gray-700">（稼働後に追加された）配送先の振り分け</h2>
                   <span className="text-xs text-[#4B5563]">
                     選択済み: {selectedLocationIds.size}件
                   </span>
@@ -1108,10 +1108,10 @@ export default function PlanDetailPage() {
                   </p>
                 )}
                 <div className="rounded-lg border border-amber-300 bg-amber-50 p-3">
-                  <h3 className="mb-2 text-xs font-semibold text-amber-900">未割当（{displayPoolStops.length}件）</h3>
+                  <h3 className="mb-2 text-xs font-semibold text-amber-900">未配車（{displayPoolStops.length}件）</h3>
                   {displayPoolStops.length === 0 ? (
                     <p className="text-xs text-amber-700">
-                      本日プールに登録されている未割当の配送先はありません。
+                      本日の未配車の配送先はありません。
                       <a href={`/pool?date=${planDate}`} className="mx-1 font-medium text-blue-600 underline">
                         荷物受付画面
                       </a>
@@ -1195,7 +1195,7 @@ export default function PlanDetailPage() {
                             disabled={!editable || busy}
                             className="shrink-0 text-xs text-red-500 hover:underline disabled:opacity-50"
                           >
-                            未割当に戻す
+                            未配車に戻す
                           </button>
                         </li>
                       ))}
@@ -1210,21 +1210,21 @@ export default function PlanDetailPage() {
               <a href={`/pool?date=${planDate}`} className="mx-1 font-medium text-blue-600 underline">
                 荷物受付画面
               </a>
-              で行ってください。トラックが出発する前なら「配送先の割当」から引き続き割り当てられます。
+              で行ってください。トラックが出発する前なら「配送先の振り分け」から引き続き振り分けられます。
             </p>
           )}
 
           {!started && siblingRoutes.length > 0 && (
             <div className="rounded-lg border border-panel-line bg-panel p-3 shadow-sm">
               <div className="mb-2 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-gray-700">配送先の割当</h2>
+                <h2 className="text-sm font-semibold text-gray-700">配送先の振り分け</h2>
                 <button
                   onClick={handleAcceptSuggestions}
                   disabled={!editable || busy || poolStops.length === 0}
-                  title="「AI提案」は自動割当（FFD）による参考データです"
+                  title="「AI提案」は自動で計算した振り分けの参考案です"
                   className="rounded bg-gray-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-gray-700 disabled:opacity-50"
                 >
-                  「AI提案」の割当案をすべて反映
+                  「AI提案」の振り分けをすべて反映
                 </button>
               </div>
 
@@ -1236,9 +1236,9 @@ export default function PlanDetailPage() {
               )}
 
               <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3">
-                <h3 className="mb-2 text-xs font-semibold text-amber-900">未割当（{poolStops.length}件）</h3>
+                <h3 className="mb-2 text-xs font-semibold text-amber-900">未配車（{poolStops.length}件）</h3>
                 {poolStops.length === 0 ? (
-                  <p className="text-xs text-amber-700">未割当の配送先はありません。</p>
+                  <p className="text-xs text-amber-700">未配車の配送先はありません。</p>
                 ) : (
                   <ul className="space-y-1">
                     {poolStops.map(stop => {
@@ -1262,7 +1262,7 @@ export default function PlanDetailPage() {
                             {suggestedRouteId && (
                               <span
                                 className="shrink-0 rounded bg-blue-100 px-2 py-0.5 text-xs text-blue-700"
-                                title="自動割当（FFD）による参考データです。実際の割当は右のプルダウンで手動確定してください。"
+                                title="自動で計算した振り分けの参考案です。実際の振り分け先は右の欄で選んでください。"
                               >
                                 AI提案: {routeLabelById.get(suggestedRouteId)}
                               </span>
@@ -1291,7 +1291,7 @@ export default function PlanDetailPage() {
                               }
                               className="shrink-0 rounded border border-gray-300 px-1 py-0.5 text-xs"
                             >
-                              <option value="">トラックへ割当...</option>
+                              <option value="">振り分け先のトラック...</option>
                               {assignmentRouteOptions.map(o => (
                                 <option key={o.value} value={o.value}>{o.label}</option>
                               ))}
@@ -1302,7 +1302,7 @@ export default function PlanDetailPage() {
                               disabled={!editable || busy || !pendingAssignByStopId[stop.id]}
                               className="shrink-0 rounded bg-blue-600 px-2 py-0.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
                             >
-                              割り当てる
+                              振り分ける
                             </button>
                           </div>
                           {splitting && (
@@ -1350,16 +1350,16 @@ export default function PlanDetailPage() {
               <div className="mb-2 flex justify-center">
                 <div
                   className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100"
-                  title="配送先をトラックへ割り当てると、この下の「割当済み」に移動します"
+                  title="配送先をトラックへ振り分けると、この下の「配車済み」に移動します"
                 >
                   <ArrowUpDown className="h-[18px] w-[18px] text-blue-700" aria-hidden="true" />
                 </div>
               </div>
 
               <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-                <h3 className="mb-2 text-xs font-semibold text-gray-500">割当済み</h3>
+                <h3 className="mb-2 text-xs font-semibold text-gray-500">配車済み</h3>
                 {siblingRoutes.every(r => r.stops.length === 0) ? (
-                  <p className="text-xs text-gray-600">まだ割当がありません。</p>
+                  <p className="text-xs text-gray-600">配車済みの配送先はまだありません。</p>
                 ) : (
                   siblingRoutes
                     .filter(r => r.stops.length > 0)
@@ -1381,7 +1381,7 @@ export default function PlanDetailPage() {
                             disabled={!editable || busy}
                             className="text-xs text-red-500 hover:underline disabled:opacity-50"
                           >
-                            未割当に戻す
+                            未配車に戻す
                           </button>
                         </div>
                         {r.trips.length <= 1 ? (
@@ -1481,7 +1481,7 @@ export default function PlanDetailPage() {
       <div className="space-y-2">
         {!started && (
           <p className="text-xs text-gray-500">
-            ここまでの内容は既に保存されています。トラックが出発する前であれば引き続き配送先・荷物の追加割当が可能です。ドライバー用URLは配送計画一覧の各行からいつでもコピーできます。
+            ここまでの内容は既に保存されています。トラックが出発する前であれば引き続き配送先・荷物の追加の振り分けができます。ドライバー用URLは配送計画一覧の各行からいつでもコピーできます。
           </p>
         )}
       </div>
