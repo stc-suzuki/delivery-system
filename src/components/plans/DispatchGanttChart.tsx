@@ -251,7 +251,7 @@ export default function DispatchGanttChart({
       <div className="min-w-[800px]">
         {/* ヘッダー: 時間軸 */}
         <div className="flex border-b border-gray-200">
-          <div className="w-56 shrink-0 px-3 pb-4 pt-2 text-xs font-semibold text-[#4B5563]">配車</div>
+          <div className="w-56 shrink-0 px-3 pb-4 pt-2 text-xs font-semibold text-[#4B5563]">トラック</div>
           <div className="relative flex-1">
             {HOURS.map((h, i) => (
               <div

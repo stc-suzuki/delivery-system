@@ -182,6 +182,6 @@ export async function GET() {
     return NextResponse.json({ days, loadUtilizationPercent, assumedTripsPerDay, deliveryEndTime: systemSetting.deliveryEndTime });
   } catch (error) {
     console.error(error);
-    return NextResponse.json({ error: '容量状況の取得に失敗しました' }, { status: 500 });
+    return NextResponse.json({ error: '容積の状況の取得に失敗しました' }, { status: 500 });
   }
 }

@@ -14,9 +14,9 @@ function statusOf(day: DayCapacity): { label: string; badgeClass: string; rowCla
     case 'no-truck':
       return { label: 'トラック未登録', badgeClass: 'bg-gray-200 text-gray-600', rowClass: 'border-panel-line bg-panel' };
     case 'no-capacity':
-      return { label: '容量未設定', badgeClass: 'bg-gray-200 text-gray-600', rowClass: 'border-panel-line bg-panel' };
+      return { label: '容積未設定', badgeClass: 'bg-gray-200 text-gray-600', rowClass: 'border-panel-line bg-panel' };
     case 'over':
-      return { label: '⚠ 超過', badgeClass: 'bg-red-600 text-white', rowClass: 'border-red-300 bg-red-50' };
+      return { label: '⚠ 容積超過', badgeClass: 'bg-red-600 text-white', rowClass: 'border-red-300 bg-red-50' };
     case 'warning':
       return { label: '注意', badgeClass: 'bg-amber-500 text-white', rowClass: 'border-amber-300 bg-amber-50' };
     default:
@@ -49,11 +49,11 @@ export default function CapacityOverviewPage() {
       <PageHeader
         icon={ClipboardCheck}
         title="荷物受付状況の確認"
-        description="「荷物受付」で登録されたデータのうち、容量オーバー・時間オーバー・時間指定の重なり・未配車がないかをまとめてチェックできます。"
+        description="「荷物受付」で登録されたデータのうち、容積超過・時間超過・時間指定の重なり・未配車がないかをまとめてチェックできます。"
         tint="blueSoft"
       />
       <p className="text-xs text-gray-500">
-        ※ 容積の判定にはシステム設定の積載利用率（{loadUtilizationPercent}%）・1日あたりの想定往復回数（{assumedTripsPerDay}往復）を反映した実効容量を、時間の判定には運送終了時間（定時
+        ※ 容積の判定にはシステム設定の積載利用率（{loadUtilizationPercent}%）・1日あたりの想定往復回数（{assumedTripsPerDay}往復）を反映した実効容積を、時間の判定には運送終了時間（定時
         {deliveryEndTime}）を使用しています。「時間指定」は、到着希望時刻に間に合わない見込みの配送先です（荷物受付の画面と同じ判定）。
       </p>
 
@@ -68,7 +68,7 @@ export default function CapacityOverviewPage() {
               <tr>
                 <th className="px-3 py-2">日付</th>
                 <th className="px-3 py-2">状況</th>
-                <th className="px-3 py-2">登録済み体積 / 実効容量</th>
+                <th className="px-3 py-2">登録済み体積 / 実効容積</th>
                 <th className="px-3 py-2">使用率</th>
                 <th className="px-3 py-2">時間</th>
                 <th className="px-3 py-2">時間指定</th>
@@ -101,12 +101,12 @@ export default function CapacityOverviewPage() {
                       {day.truckCount === 0 ? (
                         <span className="text-[#4B5563]">—</span>
                       ) : day.effectiveM3 === 0 ? (
-                        <span className="text-[#4B5563]">登録済み{day.volumeM3.toFixed(2)}m3（容量未設定）</span>
+                        <span className="text-[#4B5563]">登録済み{day.volumeM3.toFixed(2)}m3（容積未設定）</span>
                       ) : (
                         <>
                           {day.volumeM3.toFixed(2)} / {day.effectiveM3.toFixed(2)}m3
                           {day.uncappedTruckCount > 0 && (
-                            <span className="ml-1 text-xs text-[#4B5563]">（{day.uncappedTruckCount}台は容量未設定で除外）</span>
+                            <span className="ml-1 text-xs text-[#4B5563]">（{day.uncappedTruckCount}台は容積未設定で除外）</span>
                           )}
                         </>
                       )}

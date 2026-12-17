@@ -51,7 +51,7 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: '積み下ろし時間は正の整数で入力してください' }, { status: 400 });
     }
     if (!Number.isInteger(truckScheduleHorizonDays) || truckScheduleHorizonDays < 1 || truckScheduleHorizonDays > 30) {
-      return NextResponse.json({ error: 'トラック稼働登録の可能日数は1〜30の整数で入力してください' }, { status: 400 });
+      return NextResponse.json({ error: '先行登録できる日数は1〜30の整数で入力してください' }, { status: 400 });
     }
     if (typeof excludeWeekendsAndHolidays !== 'boolean') {
       return NextResponse.json({ error: '土日祝日配送除外日の指定が不正です' }, { status: 400 });
@@ -78,10 +78,10 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: '1区間ごとの固定時間は0〜60の整数で入力してください' }, { status: 400 });
     }
     if (typeof depotName !== 'string' || depotName.trim() === '') {
-      return NextResponse.json({ error: '本部名称を入力してください' }, { status: 400 });
+      return NextResponse.json({ error: '本社名称を入力してください' }, { status: 400 });
     }
     if (typeof depotAddress !== 'string') {
-      return NextResponse.json({ error: '本部住所の指定が不正です' }, { status: 400 });
+      return NextResponse.json({ error: '本社住所の指定が不正です' }, { status: 400 });
     }
 
     // 住所が変わった場合のみ再ジオコーディングする（配送先マスタと同じ方針）。

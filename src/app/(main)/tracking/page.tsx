@@ -172,7 +172,7 @@ export default function TrackingPage() {
               )}
             </div>
             {selectedRoute.startedByDispatcher && (
-              <p className="mb-2 text-xs text-orange-600">運送開始は本部が代理操作しました</p>
+              <p className="mb-2 text-xs text-orange-600">運送開始は本社が代理操作しました</p>
             )}
             <ul className="space-y-1">
               {selectedRoute.stops
@@ -183,7 +183,7 @@ export default function TrackingPage() {
                     <span className="flex-1 truncate">
                       {stop.location.name}
                       {stop.statusSetByDispatcher && stop.status !== 'PENDING' && (
-                        <span className="ml-1 text-[10px] text-[#4B5563]">（本部操作）</span>
+                        <span className="ml-1 text-[10px] text-[#4B5563]">（本社操作）</span>
                       )}
                     </span>
                     {canOperate ? (
@@ -245,7 +245,7 @@ export default function TrackingPage() {
               </div>
             )}
             {selectedRoute.returnedByDispatcher && (
-              <p className="mt-1 text-xs text-green-600">帰社は本部が代理操作しました</p>
+              <p className="mt-1 text-xs text-green-600">帰社は本社が代理操作しました</p>
             )}
           </div>
         )}

@@ -117,7 +117,7 @@ export async function DELETE(
       if (body.confirmRouteDate !== expected) {
         return NextResponse.json(
           {
-            error: '運送が開始されているルートです。確認のため対象日の入力が必要です',
+            error: '稼働中のルートです。確認のため対象日の入力が必要です',
             requiresConfirmation: true,
             routeDate: expected,
           },

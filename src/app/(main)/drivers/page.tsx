@@ -86,8 +86,8 @@ export default function DriversPage() {
       if (!res.ok) throw new Error(data.error);
       if (data.mode === 'deactivated') {
         await warnDialog(
-          `「${d.name}」には過去の配送実績があるため完全には削除できません。今後の配送では選べないよう、非稼働状態に変更しました。`,
-          { title: '非稼働状態に変更しました' }
+          `「${d.name}」には過去の配送実績があるため完全には削除できません。今後の配送では選べないよう、削除済みの状態に変更しました。`,
+          { title: '削除済みの状態に変更しました' }
         );
       }
       fetchDrivers();
@@ -176,7 +176,7 @@ export default function DriversPage() {
               <tr key={d.id} className={inactive ? 'bg-gray-50' : ''}>
                 <td className={`px-4 py-2 ${inactive ? 'text-gray-500' : ''}`}>{d.name}</td>
                 <td className={`px-4 py-2 ${inactive ? 'text-gray-500' : ''}`}>{d.phone}</td>
-                <td className={`px-4 py-2 ${inactive ? 'text-gray-500' : ''}`}>{d.status === 'ACTIVE' ? '稼働中' : '停止中'}</td>
+                <td className={`px-4 py-2 ${inactive ? 'text-gray-500' : ''}`}>{d.status === 'ACTIVE' ? '在籍' : '削除済み'}</td>
                 <td className="flex gap-3 px-4 py-2">
                   {d.status === 'ACTIVE' ? (
                     <>

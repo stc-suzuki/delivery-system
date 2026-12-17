@@ -64,7 +64,7 @@ function loadBarColor(ratio: number): string {
 // 便ごとの積載量バッジ（loadBarColorと同じ3段階のしきい値）。「割当済み」欄で、
 // どの便が容量に余裕があり、どの便が警告対象かを一目で区別できるようにする
 function loadBadge(ratio: number): { label: string; className: string } {
-  if (ratio > 1) return { label: '容量超過', className: 'bg-red-100 text-red-700' };
+  if (ratio > 1) return { label: '容積超過', className: 'bg-red-100 text-red-700' };
   if (ratio >= WARNING_USAGE_RATIO) return { label: '残りわずか', className: 'bg-amber-100 text-amber-700' };
   return { label: '正常', className: 'bg-green-100 text-green-700' };
 }
@@ -751,7 +751,7 @@ export default function PlanDetailPage() {
     if (targetStarted) {
       const expected = format(new Date(target.routeDate), 'yyyy-MM-dd');
       const input = window.prompt(
-        `${target.truck.plateNo}（${target.driver.name}）は運送が開始されているルートです。削除するには対象日（${expected}）を入力してください。`
+        `${target.truck.plateNo}（${target.driver.name}）は稼働中のルートです。削除するには対象日（${expected}）を入力してください。`
       );
       if (input === null) return;
       if (input !== expected) {
@@ -886,7 +886,7 @@ export default function PlanDetailPage() {
         }
         description={
           started
-            ? '本日分のルートに配送先の追加・変更を行います。配送中のルートに影響する可能性があるため注意してください。'
+            ? '本日分のルートに配送先の追加・変更を行います。稼働中のルートに影響する可能性があるため注意してください。'
             : '配送先・荷物をトラックに振り分けます。'
         }
         action={
@@ -995,7 +995,7 @@ export default function PlanDetailPage() {
                   </div>
                 );
               })()}
-              <p className="mt-2 text-xs text-[#4B5563]">運行中のためトラックは変更できません。</p>
+              <p className="mt-2 text-xs text-[#4B5563]">稼働中のためトラックは変更できません。</p>
               {checkingAssignment && <p className="mt-2 text-xs text-[#4B5563]">重複を確認中...</p>}
               {assignmentWarning && (
                 <p className="mt-2 rounded bg-red-50 p-2 text-xs text-red-600">{assignmentWarning}</p>

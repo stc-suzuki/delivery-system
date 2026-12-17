@@ -199,9 +199,9 @@ export default function SettingsPage() {
           </p>
         </SettingsCard>
 
-        <SettingsCard title="本部情報">
+        <SettingsCard title="本社情報">
           <div>
-            <label className="block text-sm font-medium text-gray-700">本部名称</label>
+            <label className="block text-sm font-medium text-gray-700">本社名称</label>
             <input
               type="text"
               value={settings.depotName}
@@ -212,7 +212,7 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700">本部住所</label>
+            <label className="block text-sm font-medium text-gray-700">本社住所</label>
             <input
               type="text"
               value={settings.depotAddress}
@@ -244,7 +244,7 @@ export default function SettingsPage() {
           </div>
         </SettingsCard>
 
-        <SettingsCard title="積載・容量">
+        <SettingsCard title="積載・容積">
           <div>
             <label className="block text-sm font-medium text-gray-700">配送先での積み下ろし時間（デフォルト時間）</label>
             <div className="mt-1 flex items-center gap-2">
@@ -293,14 +293,14 @@ export default function SettingsPage() {
               <span className="text-sm text-[#4B5563]">往復（1以上）</span>
             </div>
             <p className="mt-1 text-xs text-[#4B5563]">
-              トラック1台が1日に本社と何往復できるかの想定値です。荷物受付画面の容積超過チェックでは「トラック容量の合計 × この値」をその日の実効容量とします（1台＝1回の積み込みで1日分を配りきる前提ではなくなったため）。
+              トラック1台が1日に本社と何往復できるかの想定値です。荷物受付画面の容積超過チェックでは「トラックの容積上限の合計 × この値」をその日の実効容積とします（1台＝1回の積み込みで1日分を配りきる前提ではなくなったため）。
             </p>
           </div>
         </SettingsCard>
 
         <SettingsCard title="計画・カレンダー">
           <div>
-            <label className="block text-sm font-medium text-gray-700">配車計画の先行登録可能日数</label>
+            <label className="block text-sm font-medium text-gray-700">先行登録できる日数</label>
             <div className="mt-1 flex items-center gap-2">
               <input
                 type="number"

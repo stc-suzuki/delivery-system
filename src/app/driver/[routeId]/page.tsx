@@ -450,7 +450,7 @@ export default function DriverRoutePage() {
             }`}
           >
             {STOP_LABELS[stop.status]}
-            {stop.statusSetByDispatcher && stop.status !== 'PENDING' && '（本部による押下）'}
+            {stop.statusSetByDispatcher && stop.status !== 'PENDING' && '（本社による操作）'}
           </span>
         </div>
         <div className="mt-2 flex gap-2">
@@ -545,7 +545,7 @@ export default function DriverRoutePage() {
         )}
         {route.status !== 'PENDING' && route.startedByDispatcher && (
           <p className="rounded-lg border border-orange-200 bg-orange-50 py-2 text-center text-xs font-semibold text-orange-700">
-            本部が運送開始の操作をしました
+            本社が運送開始の操作をしました
           </p>
         )}
 
@@ -634,7 +634,7 @@ export default function DriverRoutePage() {
           route.returnedAt ? (
             <p className="rounded-lg border border-green-200 bg-green-50 py-3 text-center text-sm font-bold text-green-700">
               {format(new Date(route.returnedAt), 'HH:mm')} に帰社しました
-              {route.returnedByDispatcher && '（本部による操作）'}
+              {route.returnedByDispatcher && '（本社による操作）'}
             </p>
           ) : (
             <button

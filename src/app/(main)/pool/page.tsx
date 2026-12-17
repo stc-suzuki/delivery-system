@@ -273,7 +273,7 @@ function PoolPageContent() {
                     <div className="flex-1">
                       {truckCapacity && truckCapacity.totalM3 === 0 ? (
                         <div className="rounded-lg border border-panel-line bg-panel px-3 py-2 text-xs text-[#4B5563]">
-                          容量未設定（登録済み {volumeM3.toFixed(2)}m3）
+                          容積未設定（登録済み {volumeM3.toFixed(2)}m3）
                         </div>
                       ) : capacityBand ? (
                         (() => {
@@ -290,7 +290,7 @@ function PoolPageContent() {
                                   <span className="font-semibold">
                                     {capacityBand.overCapacity ? '⚠ 容積超過' : '容積'}：{volumeM3.toFixed(2)} / {capacityBand.effectiveM3.toFixed(2)}m3
                                   </span>
-                                  <span className="font-normal text-[#4B5563]">　商品総量/トラック容量×{capacityBand.assumedTripsPerDay}往復</span>
+                                  <span className="font-normal text-[#4B5563]">　荷物の体積/トラックの容積×{capacityBand.assumedTripsPerDay}往復</span>
                                 </span>
                                 <span className="shrink-0 text-[#4B5563]">{Math.round(usageRatio * 100)}%</span>
                               </div>

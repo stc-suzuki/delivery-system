@@ -401,7 +401,7 @@ function TruckSchedulePageContent() {
               <li key={r.id}>{r.truck.plateNo}（{r.driver.name}）</li>
             ))}
           </ul>
-          <p className="mt-2 text-xs text-[#4B5563]">運行中のため、この画面から変更できません。</p>
+          <p className="mt-2 text-xs text-[#4B5563]">稼働中のため、この画面から変更できません。</p>
         </div>
       )}
 
