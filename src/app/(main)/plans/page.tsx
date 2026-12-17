@@ -373,7 +373,7 @@ function PlansPageContent() {
                       type="button"
                       key={dayStr}
                       onClick={() => selectDay(dayStr)}
-                      title={isRegistered ? `配送先${count}件${hasUnassigned ? '（未配車あり）' : ''}` : '未登録'}
+                      title={isRegistered ? `配送先${count}件${hasUnassigned ? '（未配車あり）' : ''}` : '受付なし'}
                       className={[
                         'flex h-8 flex-col items-center justify-center rounded border text-[11px] transition-colors',
                         !inCurrentMonth && 'opacity-40',
@@ -395,7 +395,7 @@ function PlansPageContent() {
               <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 border-t border-gray-100 pt-2 text-[10px] text-gray-500">
                 <span className="flex items-center gap-1">
                   <span className="h-2 w-2 rounded-sm bg-blue-400" />
-                  配車済み
+                  すべて配車済み
                 </span>
                 <span className="flex items-center gap-1">
                   <span className="h-2 w-2 rounded-sm bg-amber-400" />
@@ -403,7 +403,7 @@ function PlansPageContent() {
                 </span>
                 <span className="flex items-center gap-1">
                   <span className="h-2 w-2 rounded-sm border border-gray-300" />
-                  未登録
+                  受付なし
                 </span>
               </div>
             </div>

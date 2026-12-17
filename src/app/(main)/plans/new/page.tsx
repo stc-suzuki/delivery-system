@@ -240,7 +240,7 @@ function NewPlanPageContent() {
                         {count}件
                       </span>
                     ) : inRange ? (
-                      <span className="mt-0.5 text-[9px] text-gray-500">未登録</span>
+                      <span className="mt-0.5 text-[9px] text-gray-500">受付なし</span>
                     ) : (
                       <span className="mt-0.5 text-[9px] text-gray-400">対象外</span>
                     )}
@@ -274,7 +274,7 @@ function NewPlanPageContent() {
           ) : (
             <div className="grid grid-cols-2 gap-3">
               <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">
-                <span className="text-xs text-gray-500">登録済みトラック</span>
+                <span className="text-xs text-gray-500">使用するトラック</span>
                 <span className="text-lg font-bold text-gray-800">{routes.length}</span>
               </div>
               <div
@@ -283,10 +283,10 @@ function NewPlanPageContent() {
                 }`}
               >
                 <span className={`text-xs ${unassignedLocationCount > 0 ? 'text-amber-700' : 'text-gray-500'}`}>
-                  登録済み配送先
+                  受付
                 </span>
                 <span className={`text-lg font-bold ${unassignedLocationCount > 0 ? 'text-amber-800' : 'text-gray-800'}`}>
-                  {registeredLocations.length}
+                  {registeredLocations.length}件
                 </span>
                 {unassignedLocationCount > 0 && (
                   <span className="whitespace-nowrap text-xs text-amber-700">（未配車 {unassignedLocationCount}）</span>
