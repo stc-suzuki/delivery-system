@@ -135,7 +135,6 @@ function NewPlanPageContent() {
     }
   }
   const registeredLocations = Array.from(locationsById.values()).sort((a, b) => a.name.localeCompare(b.name, 'ja'));
-  const hasAnyAssignedLocation = registeredLocations.some(loc => loc.hasAssigned);
   const isPastDate = date < today;
 
   // 「配送先・荷物の割当へ進む」の遷移先。routes[0]（配列の先頭）を無条件に選ぶと、
@@ -148,6 +147,10 @@ function NewPlanPageContent() {
   const pendingRoute = !isPastDate ? routes.find(r => r.status === 'PENDING') : undefined;
   const allRoutesStarted = !isPastDate && routes.length > 0 && !pendingRoute;
   const unassignedLocationCount = registeredLocations.filter(loc => loc.hasUnassigned).length;
+  // トラックはあるが受付が1件もない日は、振り分けるものがないためボタンを押せなくする
+  // （この画面は配送管理者が使うので、荷物受付へは案内しない）。過ぎた日の確認と、全ルート稼働中の案内は対象外
+  const noOrdersYet = !isPastDate && !allRoutesStarted && !poolLoading && registeredLocations.length === 0;
+  const goDisabled = !isPastDate && !allRoutesStarted && (poolLoading || registeredLocations.length === 0);
 
   return (
     <div className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-12 sm:pt-20">
@@ -295,13 +298,9 @@ function NewPlanPageContent() {
             </div>
           )}
 
-          {!loading && !poolLoading && routes.length > 0 && registeredLocations.length === 0 && (
+          {!loading && routes.length > 0 && noOrdersYet && (
             <p className="text-sm text-gray-600">
-              まだ配送先が登録されていません。
-              <a href={`/pool?date=${date}`} className="ml-1 font-medium text-blue-600 underline">
-                荷物受付画面
-              </a>
-              から登録してください。
+              この日の受付はまだありません。受付が入ると振り分けられるようになります。
             </p>
           )}
 
@@ -315,12 +314,14 @@ function NewPlanPageContent() {
             </button>
             {!loading && routes.length > 0 && (
               <button
+                type="button"
+                disabled={goDisabled}
                 onClick={() =>
                   router.push(
                     allRoutesStarted ? `/plans?date=${date}` : `/plans/${(pendingRoute ?? routes[0]).id}`
                   )
                 }
-                className="flex-1 rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                className="flex-1 rounded bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500 disabled:hover:bg-gray-300"
               >
                 {allRoutesStarted ? (
                   <>
@@ -330,9 +331,7 @@ function NewPlanPageContent() {
                   </>
                 ) : isPastDate
                     ? '配送先の振り分けを見る（確認のみ）'
-                    : hasAnyAssignedLocation
-                      ? '配送先をトラックに振り分ける'
-                      : '確定'}
+                    : '配送先をトラックに振り分ける'}
               </button>
             )}
           </div>
